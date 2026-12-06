@@ -76,9 +76,25 @@ def create_app(runtime: RuntimeBackend, config: Optional[NeoConfig] = None) -> F
         period = 1.0 / fps
         quality = int(cfg.web.preview_jpeg_quality)
 
+        def _encode_placeholder() -> bytes:
+            canvas = np.zeros((360, 640, 3), dtype=np.uint8)
+            cv2.putText(
+                canvas, "Goruntu bekleniyor...", (190, 185),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (148, 163, 184), 2, cv2.LINE_AA,
+            )
+            _ok, buf = cv2.imencode(".jpg", canvas, [int(cv2.IMWRITE_JPEG_QUALITY), 65])
+            return buf.tobytes()
+
+        def _encode_frame(img: np.ndarray) -> Optional[bytes]:
+            ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
+            return buf.tobytes() if ok else None
+
         async def _gen():
             with lock:
                 state["mjpeg_viewers"] += 1
+            last_frame_id: Optional[int] = None
+            cached_jpg: Optional[bytes] = None
+            placeholder_jpg: Optional[bytes] = None
             try:
                 while True:
                     t0 = time.monotonic()
@@ -87,16 +103,28 @@ def create_app(runtime: RuntimeBackend, config: Optional[NeoConfig] = None) -> F
                     if viewers <= 0:
                         break
                     frame = runtime.get_latest_frame()
+                    jpg: Optional[bytes] = None
                     if frame is not None:
-                        ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
-                        if ok:
-                            jpg = buf.tobytes()
-                            yield (
-                                b"--frame\r\nContent-Type: image/jpeg\r\n"
-                                + f"Content-Length: {len(jpg)}\r\n\r\n".encode("ascii")
-                                + jpg
-                                + b"\r\n"
-                            )
+                        fid = id(frame)
+                        if fid == last_frame_id and cached_jpg is not None:
+                            jpg = cached_jpg
+                        else:
+                            jpg = await asyncio.to_thread(_encode_frame, frame)
+                            if jpg is not None:
+                                last_frame_id = fid
+                                cached_jpg = jpg
+                    else:
+                        if placeholder_jpg is None:
+                            placeholder_jpg = await asyncio.to_thread(_encode_placeholder)
+                        jpg = placeholder_jpg
+
+                    if jpg is not None:
+                        yield (
+                            b"--frame\r\nContent-Type: image/jpeg\r\n"
+                            + f"Content-Length: {len(jpg)}\r\n\r\n".encode("ascii")
+                            + jpg
+                            + b"\r\n"
+                        )
                     remain = period - (time.monotonic() - t0)
                     await asyncio.sleep(max(0.02, remain))
             finally:

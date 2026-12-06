@@ -28,6 +28,8 @@
 
     ws.onopen = () => {
       overlay.classList.remove("visible");
+      const img = document.getElementById("previewImg");
+      if (img) img.src = `/api/stream.mjpeg?t=${Date.now()}`;
     };
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);

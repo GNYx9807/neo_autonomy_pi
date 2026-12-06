@@ -137,10 +137,13 @@ class ScrcpySession:
             )
             self._proc = proc
             self._forward_port = port
+            threading.Thread(
+                target=self._drain_stderr, args=(proc.stderr,), daemon=True
+            ).start()
 
             # scrcpy v3.1 tunnel_forward socket order: 1) video, 2) control
             video_sock: Optional[socket.socket] = None
-            deadline = time.monotonic() + 3.0
+            deadline = time.monotonic() + 4.0
             while time.monotonic() < deadline:
                 if proc.poll() is not None:
                     break
@@ -176,7 +179,45 @@ class ScrcpySession:
 
             self._video_sock = video_sock
             self._ctrl_sock = ctrl_sock
+            self._query_device_geometry()
             return True
+
+    @staticmethod
+    def _drain_stderr(pipe) -> None:
+        if pipe is None:
+            return
+        try:
+            for _line in iter(pipe.readline, ""):
+                pass
+        except Exception:
+            pass
+
+    def _query_device_geometry(self) -> None:
+        """Query physical screen size and rotation once at session start."""
+        import re
+        try:
+            wm = subprocess.run(
+                self._adb_cmd("shell", "wm", "size"),
+                capture_output=True, text=True, timeout=2.0, check=False,
+            )
+            matches = re.findall(r"(\d+)\s*x\s*(\d+)", wm.stdout or "")
+            if matches:
+                w, h = int(matches[-1][0]), int(matches[-1][1])
+                if w > 0 and h > 0:
+                    self._phys_long = max(w, h)
+                    self._phys_short = min(w, h)
+        except Exception:
+            pass
+        try:
+            inp = subprocess.run(
+                self._adb_cmd("shell", "dumpsys", "input"),
+                capture_output=True, text=True, timeout=2.0, check=False,
+            )
+            m = re.search(r"SurfaceOrientation:\s*(\d+)", inp.stdout or "")
+            if m:
+                self._screen_rotation = 3 if int(m.group(1)) == 3 else 1
+        except Exception:
+            pass
 
     @staticmethod
     def _recv_exact(sock: socket.socket, n: int) -> bytes:

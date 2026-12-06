@@ -187,6 +187,9 @@ class NeoRuntime:
         self._lock = threading.RLock()
         self._stop_event = threading.Event()
         self._latest_frame: Optional[np.ndarray] = None
+        self._latest_frame_data: Optional[FrameData] = None
+        self._last_det_seq: int = 0
+        self._last_det_ts: float = 0.0
         self._latest_track: Optional[TrackResult] = None
         self._latest_axes: AxisCommand = AxisCommand()
         self._latest_alert: Alert = Alert("ok", "Sistem Hazır", "Bekleniyor.")
@@ -199,7 +202,21 @@ class NeoRuntime:
 
     def start(self) -> None:
         self.detector.load()
-        self.frame_source.start()
+        started = self.frame_source.start()
+        if started and self.session is not None and isinstance(self.actuator, ScrcpyTouchActuator):
+            self.actuator.set_socket(self.session.control_socket)
+            pl, ps = self.session.device_dimensions
+            self.actuator.update_geometry(
+                self.config.scrcpy.max_size,
+                int(round(self.config.scrcpy.max_size * (ps / max(1, pl)))),
+                phys_long=pl,
+                phys_short=ps,
+                screen_rotation=self.session.screen_rotation,
+            )
+        elif not started and not self.demo_mode:
+            self._latest_alert = Alert(
+                "warning", "Görüntü Bekleniyor", "scrcpy oturumu başlatılamadı; USB/ADB bağlantısını kontrol edin."
+            )
         self.fsm.set_ready()
         self.gamepad.start()
         self.gpio_estop.start()
@@ -217,17 +234,33 @@ class NeoRuntime:
 
     def _vision_loop(self) -> None:
         while not self._stop_event.is_set():
-            ok, fd = self.frame_source.get_latest_frame()
-            if ok and fd is not None:
-                with self._lock:
-                    self._latest_frame = fd.frame
-                tr = self.tracker.update(fd.frame, frame_ts=fd.t_arrival)
-                with self._lock:
-                    self._latest_track = tr
-                    self._latency_ms = tr.inference_ms
-                time.sleep(0.08)  # ~10-12 Hz vision cadence
+            with self._lock:
+                fd = self._latest_frame_data
+            if fd is None:
+                ok, fetched = self.frame_source.get_latest_frame()
+                if ok and fetched is not None:
+                    fd = fetched
+                    with self._lock:
+                        self._latest_frame = fd.frame
+                        self._latest_frame_data = fd
+
+            if fd is not None and fd.seq != self._last_det_seq:
+                now = time.monotonic()
+                if (now - self._last_det_ts) >= 0.08 or self._last_det_seq == 0:
+                    self._last_det_seq = fd.seq
+                    self._last_det_ts = now
+                    tr = self.tracker.update(fd.frame, frame_ts=fd.t_arrival)
+                    with self._lock:
+                        self._latest_track = tr
+                        self._latency_ms = tr.inference_ms
+                else:
+                    self._last_det_seq = fd.seq
+                    tr_fast = self.tracker.update_interframe(fd.frame, fd.t_arrival)
+                    if tr_fast is not None:
+                        with self._lock:
+                            self._latest_track = tr_fast
             else:
-                time.sleep(0.02)
+                time.sleep(0.005)
 
     def _control_loop(self) -> None:
         pin_control_core(3)
@@ -237,6 +270,16 @@ class NeoRuntime:
             t0 = time.perf_counter()
             dt = max(1e-3, t0 - last_t)
             last_t = t0
+
+            # Always pull latest frame immediately at 60 Hz for zero-lag Web MJPEG & control
+            ok_f, fd_new = self.frame_source.get_latest_frame()
+            if ok_f and fd_new is not None:
+                with self._lock:
+                    self._latest_frame = fd_new.frame
+                    self._latest_frame_data = fd_new
+                if isinstance(self.actuator, ScrcpyTouchActuator):
+                    fh, fw = fd_new.frame.shape[:2]
+                    self.actuator.update_geometry(fw, fh)
 
             lx, ly, _rx, _ry, _ = self.gamepad.poll()
             if self.gamepad.consume_estop_event():
