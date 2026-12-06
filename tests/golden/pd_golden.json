@@ -1,0 +1,2903 @@
+{
+  "scenarios": [
+    {
+      "name": "follow_forward_right",
+      "mode": "FOLLOW",
+      "init": {
+        "min_effective_stick": 0.0
+      },
+      "frame_w": 1280,
+      "frame_h": 720,
+      "radius_px": 140,
+      "steps": [
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0027225000000000005,
+          "norm_pitch": 0.0027225000000000005,
+          "norm_yaw": 0.0027225000000000005,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.008167500000000001,
+          "norm_pitch": 0.008167500000000001,
+          "norm_yaw": 0.008167500000000001,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.016335000000000002,
+          "norm_pitch": 0.013656005903707932,
+          "norm_yaw": 0.016335000000000002,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.027225000000000003,
+          "norm_pitch": 0.013456766226568018,
+          "norm_yaw": 0.027225000000000003,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.040837500000000006,
+          "norm_pitch": 0.013207822043584566,
+          "norm_yaw": 0.040837500000000006,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.05717250000000001,
+          "norm_pitch": 0.012909240790573734,
+          "norm_yaw": 0.05717250000000001,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07623,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 820.0,
+            "target_cy": 360.0,
+            "current_area": 18000.0,
+            "target_area": 24000.0,
+            "current_height": 120.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07990240305662155,
+          "norm_pitch": 0.012564375293218119,
+          "norm_yaw": 0.07605068247070311,
+          "err_x": 0.253125,
+          "norm_area_err": 0.019642857142857156,
+          "saturated_axes": ""
+        }
+      ]
+    },
+    {
+      "name": "follow_backward",
+      "mode": "FOLLOW",
+      "init": {
+        "min_effective_stick": 0.0
+      },
+      "frame_w": 1280,
+      "frame_h": 720,
+      "radius_px": 140,
+      "steps": [
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.0027225000000000005,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.008167500000000001,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.016335000000000002,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.027225000000000003,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.040837500000000006,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.05717250000000001,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.07623,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.09801,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.1225125,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.1489125,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.1753125,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20171250000000004,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 42000.0,
+            "target_area": 24000.0,
+            "current_height": 190.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0,
+          "norm_pitch": -0.20710825232310426,
+          "norm_yaw": 0.0,
+          "err_x": 0.0,
+          "norm_area_err": -0.3053571428571429,
+          "saturated_axes": ""
+        }
+      ]
+    },
+    {
+      "name": "follow_saturation",
+      "mode": "FOLLOW",
+      "init": {
+        "speed_limit": 0.5,
+        "min_effective_stick": 0.0
+      },
+      "frame_w": 1280,
+      "frame_h": 720,
+      "radius_px": 140,
+      "steps": [
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0027225000000000005,
+          "norm_pitch": 0.0027225000000000005,
+          "norm_yaw": 0.0027225000000000005,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.008167500000000001,
+          "norm_pitch": 0.008167500000000001,
+          "norm_yaw": 0.008167500000000001,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.016335000000000002,
+          "norm_pitch": 0.016335000000000002,
+          "norm_yaw": 0.016335000000000002,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.027225000000000003,
+          "norm_pitch": 0.027225000000000003,
+          "norm_yaw": 0.027225000000000003,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.040837500000000006,
+          "norm_pitch": 0.040837500000000006,
+          "norm_yaw": 0.040837500000000006,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.05717250000000001,
+          "norm_pitch": 0.05717250000000001,
+          "norm_yaw": 0.05717250000000001,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07623,
+          "norm_pitch": 0.07623,
+          "norm_yaw": 0.07623,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.09801,
+          "norm_pitch": 0.09801,
+          "norm_yaw": 0.09801,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.1225125,
+          "norm_pitch": 0.1225125,
+          "norm_yaw": 0.1225125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.1489125,
+          "norm_pitch": 0.1489125,
+          "norm_yaw": 0.1489125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.1753125,
+          "norm_pitch": 0.1753125,
+          "norm_yaw": 0.1753125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.20171250000000004,
+          "norm_pitch": 0.20171250000000004,
+          "norm_yaw": 0.20171250000000004,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.22811250000000005,
+          "norm_pitch": 0.22811250000000005,
+          "norm_yaw": 0.22811250000000005,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.25451250000000003,
+          "norm_pitch": 0.25451250000000003,
+          "norm_yaw": 0.25451250000000003,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.2809125,
+          "norm_pitch": 0.2809125,
+          "norm_yaw": 0.2809125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.3073125,
+          "norm_pitch": 0.3073125,
+          "norm_yaw": 0.3073125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.33371249999999997,
+          "norm_pitch": 0.33371249999999997,
+          "norm_yaw": 0.33371249999999997,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.36011249999999995,
+          "norm_pitch": 0.36011249999999995,
+          "norm_yaw": 0.36011249999999995,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.3865125,
+          "norm_pitch": 0.3865125,
+          "norm_yaw": 0.3865125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.41291249999999996,
+          "norm_pitch": 0.34001162002152074,
+          "norm_yaw": 0.41291249999999996,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.43931249999999994,
+          "norm_pitch": 0.2944210353733728,
+          "norm_yaw": 0.43931249999999994,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.4657125,
+          "norm_pitch": 0.2535389785646254,
+          "norm_yaw": 0.4657125,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.49211249999999995,
+          "norm_pitch": 0.21698867405250533,
+          "norm_yaw": 0.49211249999999995,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        },
+        {
+          "input": {
+            "target_cx": 1260.0,
+            "target_cy": 360.0,
+            "current_area": 4000.0,
+            "target_area": 30000.0,
+            "current_height": 60.0,
+            "target_height": 180.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.5,
+          "norm_pitch": 0.20685299351851844,
+          "norm_yaw": 0.5,
+          "err_x": 0.940625,
+          "norm_area_err": 0.5666666666666667,
+          "saturated_axes": "ROLL|YAW"
+        }
+      ]
+    },
+    {
+      "name": "circle_orbit",
+      "mode": "CIRCLE",
+      "init": {
+        "orbit_dir": 1,
+        "orbit_speed": 0.25,
+        "min_effective_stick": 0.0,
+        "circle_ff": 0.22
+      },
+      "frame_w": 1280,
+      "frame_h": 720,
+      "radius_px": 140,
+      "steps": [
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.00016789988675562637,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.0027225000000000005,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0006711485010709589,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.008167500000000001,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.001508393916780329,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.016335000000000002,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0026773869593159916,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.017470186252708436,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.004174987247886591,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.017256029411442837,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.005997171631790421,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.01699545704454459,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.008139044998200215,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.01668916915314799,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.010594853422385309,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.016337988548489522,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.013357999625044692,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.01594285864150923,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0164210606952261,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.015504840908473289,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0197758080312206,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.015025112039426075,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.02341322944586327,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.014504960777132174,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.02732355337685649,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.013945784455000143,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0314962751370772,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.013349085243288582,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.03592018513434936,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.012716466113678663,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.04058339898487198,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.012049626533053928,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.045473389439406375,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.011350357898055509,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.05057702003645567,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.010620538722677458,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.05588058039203131,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.009862129591830143,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 700.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06136982303120364,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.0090771678944285,
+          "err_x": 0.065625,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0670300016624928,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.055470249914179516,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0728459107922794,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.039478102763189124,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.07880192657281512,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.029948577696000723,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0848820487740989,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.02422244286334373,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.09106994376686582,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.020861977698062126,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0973489884012192,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.019011893442356965,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.10370231466303043,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.018137379706603077,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.1101128549881414,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.01789597714439252,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.11656338811263807,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.018065869756156604,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.12303658533602252,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.018502455398658597,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.1295150570730028,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.019110991774627707,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.13598139956884298,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.01982905837249977,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.14241824165277875,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.02061522489653269,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.14880829140389878,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.021441706151265717,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.15513438260412987,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.022289594986105252,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.16137952085353402,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.023145767349365087,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.16752692922403362,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.024000873189875777,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.17356009332892075,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.024848032847281192,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.1794628056870756,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.02568199188884176,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.18521920926271437,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.026498573863641305,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.19081384006370158,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.02729432663949031,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.19623166868399042,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.028066294503553718,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.20145814067859197,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.028811871940170406,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.2064792156626098,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.029528710424788506,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 640.0,
+            "target_cy": 360.0,
+            "current_area": 24000.0,
+            "target_area": 24000.0,
+            "current_height": 140.0,
+            "target_height": 140.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.21128140502930456,
+          "norm_pitch": 0.0,
+          "norm_yaw": -0.030214659599463404,
+          "err_x": 0.0,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        }
+      ]
+    },
+    {
+      "name": "reacquire_and_slew",
+      "mode": "FOLLOW",
+      "init": {
+        "min_effective_stick": 0.15
+      },
+      "frame_w": 1280,
+      "frame_h": 720,
+      "radius_px": 140,
+      "steps": [
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0027225000000000005,
+          "norm_pitch": 0.0027225000000000005,
+          "norm_yaw": 0.0027225000000000005,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.004682500000000001,
+          "norm_pitch": 0.004682500000000001,
+          "norm_yaw": 0.004682500000000001,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.011447500000000001,
+          "norm_pitch": 0.011447500000000001,
+          "norm_yaw": 0.011447500000000001,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.015367500000000001,
+          "norm_pitch": 0.011648107104492352,
+          "norm_yaw": 0.015367500000000001,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.026175,
+          "norm_pitch": 0.011420300259630225,
+          "norm_yaw": 0.026175,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.032055,
+          "norm_pitch": 0.011420300259630225,
+          "norm_yaw": 0.032055,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.04690500000000001,
+          "norm_pitch": 0.011099787873963382,
+          "norm_yaw": 0.04690500000000001,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.05474500000000001,
+          "norm_pitch": 0.011099787873963382,
+          "norm_yaw": 0.05474500000000001,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 800.0,
+            "current_area": 20000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "action": "step_slew_only",
+            "dt": 0.016
+          },
+          "norm_roll": 0.06826896220445632,
+          "norm_pitch": 0.010818654888268412,
+          "norm_yaw": 0.06509665854492187,
+          "err_x": 0.221875,
+          "norm_area_err": 0.016666666666666663,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0006208764696743286,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.0005938795314347681,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0024506974036792467,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.0023441362281757137,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.005392771048770616,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.005158282685859849,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.009291631777885886,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.00888761323071192,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.013941255235009114,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.013335061853644685,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.019095945114212514,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.018265615610591857,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.024483316291581753,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.02341873322215063,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.029818688252845626,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.02852211264647897,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.034820128236411375,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.033306080116686274,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.0392233491791193,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.03751784029440857,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.042795675224572956,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04093483453018473,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.04534833682594101,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.0433765013508442,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.04674644574302007,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04471381772394689,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        },
+        {
+          "input": {
+            "target_cx": 760.0,
+            "current_area": 21000.0,
+            "target_area": 24000.0,
+            "dt": 0.033
+          },
+          "norm_roll": 0.046998538076877594,
+          "norm_pitch": 0.0,
+          "norm_yaw": 0.04495494858398437,
+          "err_x": 0.159375,
+          "norm_area_err": 0.0,
+          "saturated_axes": ""
+        }
+      ]
+    }
+  ]
+}

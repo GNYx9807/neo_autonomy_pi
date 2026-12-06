@@ -1,0 +1,17 @@
+[Unit]
+Description=Neo Autonomy Pi Headless Drone Controller
+After=network.target avahi-daemon.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/neo_autonomy_pi
+ExecStartPre=/bin/sh -c 'echo performance | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null || true'
+ExecStart=/home/pi/neo_autonomy_pi/.venv/bin/python -m neo.app
+# KRİTİK GÜVENLİK: Çökme sonrası kendiliğinden uçuş devralmasını önlemek için otomatik yeniden başlatma KAPALI
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

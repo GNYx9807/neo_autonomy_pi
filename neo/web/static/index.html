@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Neo Autonomy Pi</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div id="disconnectOverlay" class="overlay-msg visible">
+    <h2>Sunucu Bağlantısı Kuruluyor</h2>
+    <p id="connMsg">PIN kodunu girin ve bağlanın.</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input id="pinInput" type="password" value="1234" placeholder="PIN">
+      <button id="connectBtn">Bağlan</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div>
+      <strong>NEO AUTONOMY Pi</strong>
+      <span id="roleBadge" class="status-pill">Bağlı değil</span>
+      <span id="stateBadge" class="status-pill">IDLE</span>
+    </div>
+    <div id="alertBar" class="status-pill status-warning">Bağlantı bekleniyor...</div>
+    <div style="font-size:12px;color:#94a3b8">
+      <span id="perfText">FPS: 0 | Gecikme: 0 ms</span>
+      &nbsp;|&nbsp;<a href="/report" target="_blank" style="color:#38bdf8">Uçuş Raporu</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <img id="previewImg" src="/api/stream.mjpeg" alt="Canlı Önizleme">
+      <canvas id="hudCanvas" width="640" height="360"></canvas>
+    </section>
+
+    <aside class="sidebar">
+      <button id="estopBtn" class="estop">ACİL DURDUR (ESC)</button>
+      <button id="trackBtn" class="primary">TAKİBİ BAŞLAT / DURDUR (SPACE)</button>
+
+      <div class="card">
+        <h3>Uçuş Modu &amp; Karakter</h3>
+        <div class="btn-row" style="margin-bottom:8px">
+          <button data-mode="FOLLOW" class="mode-btn active">Follow</button>
+          <button data-mode="CIRCLE" class="mode-btn">Circle</button>
+          <button data-mode="MANUAL" class="mode-btn">Manual</button>
+        </div>
+        <div class="btn-row">
+          <button data-prof="CINEMATIC" class="prof-btn">Sinematek</button>
+          <button data-prof="BALANCED" class="prof-btn active">Dengeli</button>
+          <button data-prof="DYNAMIC" class="prof-btn">Dinamik</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Mesafe, Hız &amp; Circle</h3>
+        <label><span>Takip Mesafesi</span><span id="distVal">0%</span></label>
+        <input id="distSlider" type="range" min="-50" max="50" value="0">
+        <label><span>Maksimum Hız</span><span id="speedVal">50%</span></label>
+        <input id="speedSlider" type="range" min="20" max="100" value="50">
+        <label><span>Circle Hızı</span><span id="orbitVal">25%</span></label>
+        <input id="orbitSlider" type="range" min="15" max="60" value="25">
+        <div class="btn-row" style="margin-top:6px">
+          <button id="orbitCwBtn" class="active">Saat Yönü (+1)</button>
+          <button id="orbitCcwBtn">Ters Yön (-1)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Kalibrasyon &amp; Kara Kutu</h3>
+        <div class="btn-row" style="margin-bottom:6px">
+          <button id="calLeftBtn">Sol Çubuk Seç</button>
+          <button id="calRightBtn">Sağ Çubuk Seç</button>
+        </div>
+        <label><span>Çubuk Yarıçapı</span><span id="radVal">140 px</span></label>
+        <input id="radSlider" type="range" min="40" max="260" value="140">
+        <div class="btn-row" style="margin-top:8px">
+          <button id="bookmarkBtn">Yer İmi Ekle (G)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Demo Modu (media/)</h3>
+        <div style="display:flex;gap:6px">
+          <select id="mediaSelect" style="flex:1"></select>
+          <button id="demoStartBtn">Başlat</button>
+          <button id="demoStopBtn">Durdur</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

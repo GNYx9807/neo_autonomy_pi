@@ -1,0 +1,130 @@
+# neo_autonomy_pi varsayılan yapılandırma dosyası
+# Pi sahasında ölçülmesi gereken değerler TODO(field) ile işaretlenmiştir.
+
+scrcpy:
+  max_size: 640              # TODO(field): Pi 4B'de 640 vs 720 decode gecikmesi ölçülecek
+  max_fps: 30
+  bitrate: "2M"              # TODO(field): USB üzerinden kararlı minimum bitrate
+  stay_awake: true
+  server_version: "3.1"
+  server_jar_path: "assets/scrcpy-server"
+  adb_device_serial: null
+  frame_freeze_timeout_sec: 0.50
+
+vision:
+  engine: "ncnn"             # ncnn | onnx | fake
+  model_path: "models/yolov8n_ncnn_model"
+  onnx_model_path: "models/yolov8n.onnx"
+  input_size: 320            # TODO(field): Pi 4B'de 320 vs 416 FPS/termal kıyaslaması
+  # COCO sınıfları: 0=insan, 1=bisiklet(opsiyonel), 2=araba, 3=motosiklet, 5=otobüs, 7=kamyon
+  classes: [0, 2, 3, 5, 7]
+  conf_threshold: 0.25
+  min_conf_gated: 0.16
+  luma_glare_threshold: 215.0
+  luma_shadow_threshold: 40.0
+  blur_low_threshold: 35.0
+  target_lost_timeout_sec: 1.20
+  coasting_velocity_decay: 2.0
+  reid_min_distance_ratio: 0.109375   # 140 / 1280 (kare genişliğine oranlı)
+  inference_stale_timeout_sec: 0.65
+  ema_alpha_pos: 0.25
+  ema_alpha_area: 0.12
+  roi_tracker_type: "template"        # template | kcf | mosse | csrt (TODO(field))
+  roi: null                           # Opsiyonel [x1_ratio, y1_ratio, x2_ratio, y2_ratio] (DJI Fly UI kaçınma)
+
+control:
+  target_hz: 60
+  # Eski 1280px referanslı parametrelerin kare genişliğine oranlı karşılıkları
+  deadzone_x_ratio: 0.0140625         # 18 / 1280 (aktif takipte min 6/1280 ile sınırlanır)
+  deadzone_y_ratio: 0.0140625
+  deadzone_area_ratio: 0.15
+  kp_roll: 1.25
+  kd_roll: 0.28
+  kp_pitch_norm: 1.57142857           # 220 / 140 (normalize [-1, 1] eksen çıkışı için)
+  kd_pitch_norm: 0.34285714           # 48 / 140
+  kp_yaw: 1.20
+  kd_yaw: 0.28
+  backward_pitch_gain_scale: 0.65
+  expo_factor: 0.55
+  min_effective_stick: 0.15
+  max_stick_speed_pct_per_sec: 0.80
+  max_stick_jerk_pct_per_sec2: 2.50
+  framing_offset_x_ratio: 0.0
+  framing_offset_y_ratio: 0.0
+  orbit_auto_lead_framing: false
+  follow_distance_pct_default: 14
+  # Gecikme telafisi (Kalman hızıyla ileri tahmin)
+  latency_comp_enabled: true
+  latency_comp_max_sec: 0.20          # TODO(field): Pi uçtan uca gecikme ölçümüne göre ayarla
+  # Ego-motion & Yaw-only search
+  ego_comp_enabled: false
+  ego_yaw_ratio_per_unit: 0.21875     # 280 / 1280
+  coast_soft_taper_enabled: false
+  yaw_search_enabled: true
+  yaw_search_duration_sec: 1.60
+  yaw_search_speed_pct: 0.18
+  # Circle (Orbit)
+  orbit_speed_pct_default: 0.25
+  orbit_min_speed_pct: 0.15
+  orbit_max_speed_pct: 0.60
+  circle_ramp_up_sec: 2.0
+  circle_ramp_down_sec: 0.8
+  circle_feedforward_yaw_gain: 0.22
+  # Güvenli mod
+  safe_mode_enabled_default: true
+  safe_mode_speed_limit: 0.50
+  min_speed_limit: 0.20
+  max_speed_limit: 1.00               # Mutlak üst sınır; arayüzden aşılamaz
+  default_profile: "BALANCED"
+
+calibration:
+  profile_path: "calibration_profile.json"
+  joystick_max_radius_px: 140
+  min_joystick_radius_px: 10
+  max_joystick_radius_px_limit: 500
+  ghost_right_center_ratio: [0.786, 0.750]
+  ghost_left_center_ratio: [0.264, 0.750]
+  joystick_max_drag_height_ratio: 0.165
+  joystick_min_x_ratio: 0.50
+  joystick_edge_margin_px: 24
+
+safety:
+  ui_watchdog_timeout_sec: 0.30
+  health_poll_interval_sec: 1.0
+  health_screen_lock_fail_limit: 3
+  phone_battery_critical_pct: 12
+  low_battery_pct: 15
+
+input:
+  gamepad_enabled: true
+  gamepad_deadzone: 0.12
+  gamepad_poll_hz: 100
+  gamepad_estop_button: 1             # TODO(field): DualSense evdev düğme kodu doğrulanacak
+  gamepad_bookmark_button: 3          # TODO(field): Üçgen tuşu evdev kodu doğrulanacak
+  gamepad_next_target_button: 0       # TODO(field): Sonraki hedef tuşu evdev kodu doğrulanacak
+  gamepad_bookmark_debounce_sec: 0.5
+  gpio_estop_enabled: false           # Varsayılan kapalı
+  gpio_estop_pin: 17                  # BCM pin (TODO(field))
+
+web:
+  host: "0.0.0.0"
+  port: 8000
+  pin_code: "1234"                    # Basit kontrolcü jetonu (PIN)
+  preview_fps: 8                      # Düşük FPS MJPEG önizleme (izleyici yokken kapalı)
+  preview_jpeg_quality: 70
+  key_toggle_tracking: "Space"
+  key_emergency_stop: "Escape"
+  key_blackbox_bookmark: "G"
+  media_dir: "media"
+
+blackbox:
+  enabled: true
+  logs_dir: "logs"
+  max_queue_size: 180
+  flush_interval_sec: 2.0
+  ring_pre_sec: 10.0
+  ring_post_sec: 2.0
+  frame_width: 480
+  frame_height: 270
+  jpeg_quality: 75
+  max_incident_exports: 12            # SD kart yıpranmasına karşı JPEG olay üst sınırı

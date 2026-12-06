@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neo_autonomy_pi"
+version = "0.1.0"
+description = "Headless Raspberry Pi 4B autonomous flight controller for DJI Neo via scrcpy"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["neo*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

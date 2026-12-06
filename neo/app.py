@@ -1,0 +1,443 @@
+"""4-process orchestrator (capture, vision, control, service) and in-process runtime."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import multiprocessing as mp
+from multiprocessing import shared_memory
+import os
+import platform
+import signal
+import struct
+import threading
+import time
+from typing import Any, Dict, Optional
+
+import cv2
+import numpy as np
+
+from neo.actuator import (
+    AxisCommand,
+    CalibrationProfile,
+    RecordingActuator,
+    ScrcpyTouchActuator,
+    TouchActuator,
+    load_calibration_profile,
+    save_calibration_profile_atomic,
+)
+from neo.blackbox import BlackBoxRecorder, BlackBoxSample
+from neo.capture import FrameData, FrameSource, VideoFileSource
+from neo.capture.scrcpy_session import ScrcpySession, ScrcpyStreamSource
+from neo.config import NeoConfig, load_config
+from neo.control import AutonomyState, ControlStateMachine, FlightMode, PDController
+from neo.input import EvdevGamepad, GpioEstopButton
+from neo.safety import Alert, HealthGuard, SafetyGuard
+from neo.vision import FakeDetector, TargetTracker, TrackResult
+
+# Shared memory header: seq (Q), t_arrival (d), t_decoded (d), height (I), width (I), stale (I)
+_SHM_HDR_FMT = "<QddIII"
+_SHM_HDR_SIZE = struct.calcsize(_SHM_HDR_FMT)
+
+
+class SharedFrameBuffer:
+    """Latest-frame-wins shared memory ring (single slot) with mmap fallback."""
+
+    def __init__(self, max_w: int = 1280, max_h: int = 720, name: Optional[str] = None, create: bool = True) -> None:
+        import mmap
+        import tempfile
+
+        self.max_bytes = _SHM_HDR_SIZE + (max_w * max_h * 3)
+        self.shm = None
+        self._mmap_file = None
+        self._buf: Any = None
+        try:
+            if create:
+                self.shm = shared_memory.SharedMemory(create=True, size=self.max_bytes, name=name)
+            else:
+                self.shm = shared_memory.SharedMemory(create=False, name=name)
+            self._buf = self.shm.buf
+        except PermissionError:
+            self._mmap_file = tempfile.NamedTemporaryFile(prefix="neo_shm_", suffix=".bin")
+            self._mmap_file.truncate(self.max_bytes)
+            self._buf = mmap.mmap(self._mmap_file.fileno(), self.max_bytes)
+
+        if create:
+            struct.pack_into(_SHM_HDR_FMT, self._buf, 0, 0, 0.0, 0.0, 0, 0, 0)
+
+    def write(self, fd: FrameData) -> None:
+        h, w = fd.frame.shape[:2]
+        nbytes = h * w * 3
+        if (_SHM_HDR_SIZE + nbytes) > self.max_bytes:
+            return
+        self._buf[_SHM_HDR_SIZE : _SHM_HDR_SIZE + nbytes] = fd.frame.tobytes()
+        struct.pack_into(
+            _SHM_HDR_FMT,
+            self._buf,
+            0,
+            int(fd.seq),
+            float(fd.t_arrival),
+            float(fd.t_decoded),
+            int(h),
+            int(w),
+            1 if fd.is_stale else 0,
+        )
+
+    def read(self) -> Optional[FrameData]:
+        seq, t_arr, t_dec, h, w, stale = struct.unpack_from(_SHM_HDR_FMT, self._buf, 0)
+        if seq == 0 or h <= 0 or w <= 0:
+            return None
+        nbytes = h * w * 3
+        arr = np.frombuffer(self._buf[_SHM_HDR_SIZE : _SHM_HDR_SIZE + nbytes], dtype=np.uint8).copy()
+        return FrameData(
+            frame=arr.reshape((h, w, 3)),
+            seq=seq,
+            t_arrival=t_arr,
+            t_decoded=t_dec,
+            is_stale=bool(stale),
+        )
+
+    def close(self, unlink: bool = False) -> None:
+        if self.shm is not None:
+            try:
+                self.shm.close()
+            except Exception:
+                pass
+            if unlink:
+                try:
+                    self.shm.unlink()
+                except Exception:
+                    pass
+        if self._buf is not None and self.shm is None:
+            try:
+                self._buf.close()
+            except Exception:
+                pass
+        if self._mmap_file is not None:
+            try:
+                self._mmap_file.close()
+            except Exception:
+                pass
+
+
+def pin_control_core(core_id: int = 3) -> None:
+    """Pin control process to a dedicated CPU core on Linux (skipped on macOS)."""
+    if platform.system() != "Linux":
+        return
+    try:
+        os.sched_setaffinity(0, {core_id})
+    except Exception:
+        pass
+
+
+class NeoRuntime:
+    """Coordinates capture, vision, 60 Hz control, gamepad, blackbox, and web state."""
+
+    def __init__(
+        self,
+        config: Optional[NeoConfig] = None,
+        *,
+        demo_file: Optional[str] = None,
+        sim_mode: bool = False,
+    ) -> None:
+        self.config = config or load_config()
+        self.demo_mode = bool(demo_file) or sim_mode
+        self.profile = load_calibration_profile(
+            self.config.calibration.profile_path, self.config.calibration
+        )
+
+        # Actuator
+        if self.demo_mode:
+            self.actuator: TouchActuator = RecordingActuator()
+            self.session: Optional[ScrcpySession] = None
+        else:
+            self.session = ScrcpySession(self.config.scrcpy)
+            self.actuator = ScrcpyTouchActuator(profile=self.profile)
+
+        # Frame source
+        if sim_mode:
+            from neo.capture.simulator_source import SlidingCropSimulatorSource
+            self.frame_source: FrameSource = SlidingCropSimulatorSource(demo_file)
+        elif demo_file:
+            self.frame_source = VideoFileSource(demo_file, max_width=self.config.scrcpy.max_size)
+        elif self.session is not None:
+            self.frame_source = ScrcpyStreamSource(self.session)
+        else:
+            self.frame_source = VideoFileSource(None)
+
+        # Detector
+        if self.demo_mode or self.config.vision.engine == "fake":
+            self.detector = FakeDetector(detect_bright_blobs=True)
+        elif self.config.vision.engine == "ncnn":
+            from neo.vision.detector_ncnn import NcnnDetector
+            self.detector = NcnnDetector(self.config.vision.model_path, self.config.vision.input_size)
+        else:
+            from neo.vision.detector_onnx import OnnxDetector
+            self.detector = OnnxDetector(self.config.vision.onnx_model_path, self.config.vision.input_size)
+
+        self.tracker = TargetTracker(self.config.vision, self.detector)
+        self.pd = PDController(self.config.control)
+        self.guard = SafetyGuard(self.config)
+        self.health = HealthGuard(self.config)
+        self.fsm = ControlStateMachine(self.config, self.pd, self.tracker, self.actuator, self.guard)
+        self.blackbox = BlackBoxRecorder(self.config.blackbox)
+        self.gamepad = EvdevGamepad(self.config.input)
+        self.gpio_estop = GpioEstopButton(self.config.input, on_estop=self._on_external_estop)
+
+        self._lock = threading.RLock()
+        self._stop_event = threading.Event()
+        self._latest_frame: Optional[np.ndarray] = None
+        self._latest_track: Optional[TrackResult] = None
+        self._latest_axes: AxisCommand = AxisCommand()
+        self._latest_alert: Alert = Alert("ok", "Sistem Hazır", "Bekleniyor.")
+        self._calibrating_side: Optional[str] = None
+        self._fps = 0.0
+        self._latency_ms = 0.0
+
+    def _on_external_estop(self) -> None:
+        self._latest_alert = self.fsm.emergency_stop("GPIO_ESTOP")
+
+    def start(self) -> None:
+        self.detector.load()
+        self.frame_source.start()
+        self.fsm.set_ready()
+        self.gamepad.start()
+        self.gpio_estop.start()
+        threading.Thread(target=self._vision_loop, name="VisionThread", daemon=True).start()
+        threading.Thread(target=self._control_loop, name="ControlThread", daemon=True).start()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        self.fsm.emergency_stop("SHUTDOWN")
+        self.blackbox.stop_session()
+        self.gamepad.stop()
+        self.gpio_estop.stop()
+        self.frame_source.stop()
+        self.actuator.close()
+
+    def _vision_loop(self) -> None:
+        while not self._stop_event.is_set():
+            ok, fd = self.frame_source.get_latest_frame()
+            if ok and fd is not None:
+                with self._lock:
+                    self._latest_frame = fd.frame
+                tr = self.tracker.update(fd.frame, frame_ts=fd.t_arrival)
+                with self._lock:
+                    self._latest_track = tr
+                    self._latency_ms = tr.inference_ms
+                time.sleep(0.08)  # ~10-12 Hz vision cadence
+            else:
+                time.sleep(0.02)
+
+    def _control_loop(self) -> None:
+        pin_control_core(3)
+        period = 1.0 / max(30, int(self.config.control.target_hz))
+        last_t = time.perf_counter()
+        while not self._stop_event.is_set():
+            t0 = time.perf_counter()
+            dt = max(1e-3, t0 - last_t)
+            last_t = t0
+
+            lx, ly, _rx, _ry, _ = self.gamepad.poll()
+            if self.gamepad.consume_estop_event():
+                self._latest_alert = self.fsm.emergency_stop("GAMEPAD_ESTOP")
+            if self.gamepad.consume_disconnect_event() and self.fsm.is_flying_autonomous:
+                self._latest_alert = self.fsm.emergency_stop("GAMEPAD_DISCONNECT")
+            if self.gamepad.consume_override_event() and self.fsm.is_flying_autonomous:
+                self.fsm.stop_tracking(emergency=False)
+                self.fsm.set_flight_mode(FlightMode.MANUAL)
+                self._latest_alert = Alert("info", "MANUAL", "Kumanda müdahalesi algılandı.")
+            if self.gamepad.consume_bookmark_event():
+                self.blackbox.trigger_incident("MANUAL_BOOKMARK", "Gamepad")
+            if self.gamepad.consume_next_target_event():
+                self.tracker.select_next()
+
+            with self._lock:
+                frame = self._latest_frame
+                tr = self._latest_track
+            fw = frame.shape[1] if frame is not None else 640
+            fh = frame.shape[0] if frame is not None else 360
+
+            self.guard.heartbeat(time.monotonic())
+            res = self.fsm.step(
+                dt=dt,
+                now=time.monotonic(),
+                frame_w=fw,
+                frame_h=fh,
+                track_res=tr,
+                last_fresh_frame_ts=self.frame_source.last_fresh_frame_ts,
+                user_lx=lx,
+                user_ly=ly,
+                check_ui_heartbeat=False,
+            )
+            if res.axes_sent is not None:
+                with self._lock:
+                    self._latest_axes = res.axes_sent
+            if res.alert is not None:
+                with self._lock:
+                    self._latest_alert = res.alert
+
+            self._fps = 1.0 / dt if self._fps == 0.0 else (0.9 * self._fps + 0.1 * (1.0 / dt))
+            remain = period - (time.perf_counter() - t0)
+            if remain > 0:
+                time.sleep(remain)
+
+    def get_latest_frame(self) -> Optional[np.ndarray]:
+        with self._lock:
+            return self._latest_frame
+
+    def get_snapshot(self) -> Dict[str, Any]:
+        with self._lock:
+            frame = self._latest_frame
+            tr = self._latest_track
+            axes = self._latest_axes
+            alert = self._latest_alert
+        fw = frame.shape[1] if frame is not None else 640
+        fh = frame.shape[0] if frame is not None else 360
+        (lcx, lcy), (rcx, rcy) = self.profile.get_frame_centers(fw, fh)
+        lr, rr = self.profile.get_frame_radii(fh)
+        dets = []
+        if tr is not None:
+            for d in tr.detections:
+                dets.append({
+                    "track_id": d.track_id,
+                    "label": d.label,
+                    "conf": round(d.conf, 2),
+                    "bbox": [int(d.x1), int(d.y1), int(d.x2), int(d.y2)],
+                })
+        return {
+            "state": self.fsm.state.value,
+            "flight_mode": self.fsm.flight_mode.value,
+            "flight_profile": self.fsm.flight_profile,
+            "fps": round(self._fps, 1),
+            "latency_ms": round(self._latency_ms, 1),
+            "frame_w": fw,
+            "frame_h": fh,
+            "detections": dets,
+            "locked_target_id": self.tracker.locked_track_id,
+            "axes": {"roll": axes.roll, "pitch": axes.pitch, "yaw": axes.yaw, "throttle": axes.throttle},
+            "joystick": {
+                "left_center": [lcx, lcy],
+                "right_center": [rcx, rcy],
+                "left_radius": lr,
+                "right_radius": rr,
+            },
+            "alert": {"severity": alert.severity, "title": alert.title, "instruction": alert.instruction},
+            "keys": {
+                "toggle_tracking": self.config.web.key_toggle_tracking,
+                "emergency_stop": self.config.web.key_emergency_stop,
+                "blackbox_bookmark": self.config.web.key_blackbox_bookmark,
+            },
+        }
+
+    def submit_command(self, name: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        args = args or {}
+        if name == "emergency_stop":
+            self._latest_alert = self.fsm.emergency_stop("WEB_ESTOP")
+            self.blackbox.stop_session()
+            return {"ok": True, "reason": "ok"}
+        if name == "toggle_tracking":
+            if self.fsm.is_flying_autonomous:
+                self.fsm.stop_tracking(emergency=False)
+                self.blackbox.stop_session()
+                return {"ok": True, "tracking": False}
+            if self.tracker.locked_track_id is None and self._latest_frame is not None:
+                self.tracker.select_auto_target(self._latest_frame.shape[1], self._latest_frame.shape[0])
+            ok = self.fsm.start_tracking()
+            if ok:
+                self.blackbox.start_session({"profile": self.fsm.flight_profile, "mode": self.fsm.flight_mode.value})
+            return {"ok": ok, "reason": "ok" if ok else "precondition_failed"}
+        if name == "set_flight_mode":
+            m = str(args.get("mode", "FOLLOW")).upper()
+            if m in ("FOLLOW", "CIRCLE", "MANUAL"):
+                self.fsm.set_flight_mode(FlightMode(m))
+                return {"ok": True}
+            return {"ok": False, "reason": "invalid_mode"}
+        if name == "set_flight_profile":
+            self.fsm.apply_profile(str(args.get("profile", "BALANCED")))
+            return {"ok": True}
+        if name == "set_follow_distance":
+            self.tracker.set_relative_distance_offset(int(args.get("offset", 0)))
+            return {"ok": True}
+        if name == "set_max_speed":
+            pct = self.fsm.set_max_speed_pct(int(args.get("pct", 50)))
+            return {"ok": True, "pct": pct}
+        if name == "set_orbit_params":
+            self.pd.set_orbit_direction(int(args.get("direction", 1)))
+            self.pd.set_orbit_speed(float(args.get("speed_pct", 0.25)))
+            return {"ok": True}
+        if name == "calibrate_side":
+            self._calibrating_side = str(args.get("side", "")).upper() or None
+            return {"ok": True}
+        if name == "set_joystick_radius":
+            r = max(10, min(500, int(args.get("radius_px", 140))))
+            self.profile.left_radius_px = r
+            self.profile.right_radius_px = r
+            save_calibration_profile_atomic(self.config.calibration.profile_path, self.profile)
+            return {"ok": True}
+        if name == "canvas_click":
+            fx, fy = float(args.get("fx", 0)), float(args.get("fy", 0))
+            fw, fh = int(args.get("fw", 640)), int(args.get("fh", 360))
+            if self._calibrating_side == "LEFT":
+                al = self.health.validate_left_joystick_click(fx, fy, fw, fh)
+                if al:
+                    self._latest_alert = al
+                    return {"ok": False, "reason": "invalid_zone"}
+                self.profile.left_center_ratio = (fx / fw, fy / fh)
+                self._calibrating_side = None
+                save_calibration_profile_atomic(self.config.calibration.profile_path, self.profile)
+                return {"ok": True}
+            if self._calibrating_side == "RIGHT":
+                al = self.health.validate_right_joystick_click(fx, fy, fw, fh)
+                if al:
+                    self._latest_alert = al
+                    return {"ok": False, "reason": "invalid_zone"}
+                self.profile.right_center_ratio = (fx / fw, fy / fh)
+                self._calibrating_side = None
+                save_calibration_profile_atomic(self.config.calibration.profile_path, self.profile)
+                return {"ok": True}
+            chosen = self.tracker.select_target_at(fx, fy)
+            return {"ok": chosen is not None}
+        if name == "blackbox_bookmark":
+            self.blackbox.trigger_incident("MANUAL_BOOKMARK", "Web Arayüz (G)")
+            return {"ok": True}
+        return {"ok": False, "reason": "unknown_command"}
+
+    def on_controller_connected(self) -> None:
+        self._latest_alert = Alert("ok", "Kontrolcü Bağlı", "Web kontrol arayüzü aktif.")
+
+    def on_controller_disconnected(self) -> None:
+        if self.fsm.is_flying_autonomous:
+            self._latest_alert = self.fsm.emergency_stop("WEB_DISCONNECT")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Neo Autonomy Pi Başsız Uçuş Sistemi")
+    parser.add_argument("--config", default=None, help="YAML yapılandırma dosyası")
+    parser.add_argument("--demo", default=None, help="Demo video/resim dosyası")
+    parser.add_argument("--sim", action="store_true", help="Faz 5 kayan pencere simülatörü")
+    args = parser.parse_args()
+
+    cfg = load_config(args.config)
+    runtime = NeoRuntime(cfg, demo_file=args.demo, sim_mode=args.sim)
+
+    def _sig_handler(_signum, _frame):
+        runtime.stop()
+        raise SystemExit(0)
+
+    signal.signal(signal.SIGINT, _sig_handler)
+    signal.signal(signal.SIGTERM, _sig_handler)
+
+    runtime.start()
+    try:
+        import uvicorn
+        from neo.web.server import create_app
+
+        app = create_app(runtime, cfg)
+        uvicorn.run(app, host=cfg.web.host, port=int(cfg.web.port), log_level="warning")
+    finally:
+        runtime.stop()
+
+
+if __name__ == "__main__":
+    main()
