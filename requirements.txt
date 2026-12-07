@@ -1,0 +1,17 @@
+# neo_autonomy_pi çalışma zamanı bağımlılıkları (torch / ultralytics içermez)
+numpy>=1.26.0
+opencv-python-headless>=4.9.0
+pyyaml>=6.0
+fastapi>=0.110.0
+uvicorn>=0.27.0
+websockets>=12.0
+python-multipart>=0.0.9
+av>=12.0.0
+onnxruntime>=1.17.0
+ncnn>=1.0.20240410; sys_platform == "linux"
+evdev>=1.7.0; sys_platform == "linux"
+gpiozero>=2.0; sys_platform == "linux"
+
+# Test bağımlılıkları
+pytest>=8.0.0
+httpx>=0.27.0
