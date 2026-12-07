@@ -42,6 +42,7 @@ class VideoFileSource(FrameSource):
 
         self._latest: Optional[FrameData] = None
         self._seq: int = 0
+        self._consumed_seq: int = 0
         self._dropped: int = 0
         self._prev_gray: Optional[np.ndarray] = None
         self._last_fresh_ts: float = 0.0
@@ -72,6 +73,7 @@ class VideoFileSource(FrameSource):
             self._static_image = None
 
         self._seq = 0
+        self._consumed_seq = 0
         self._dropped = 0
         self._prev_gray = None
         self._last_fresh_ts = time.monotonic()
@@ -116,6 +118,8 @@ class VideoFileSource(FrameSource):
                 if not stale:
                     self._last_fresh_ts = t_dec
                 with self._lock:
+                    if self._latest is not None and self._seq > self._consumed_seq:
+                        self._dropped += 1
                     self._seq += 1
                     self._latest = FrameData(
                         frame=frame,
@@ -145,6 +149,7 @@ class VideoFileSource(FrameSource):
         with self._lock:
             if self._latest is None:
                 return (False, None)
+            self._consumed_seq = self._latest.seq
             return (True, self._latest)
 
     @property

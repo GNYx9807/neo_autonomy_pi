@@ -92,9 +92,10 @@ def create_app(runtime: RuntimeBackend, config: Optional[NeoConfig] = None) -> F
         async def _gen():
             with lock:
                 state["mjpeg_viewers"] += 1
-            last_frame_id: Optional[int] = None
+            last_frame_seq: Optional[int] = None
             cached_jpg: Optional[bytes] = None
             placeholder_jpg: Optional[bytes] = None
+            get_with_seq = getattr(runtime, "get_latest_frame_with_seq", None)
             try:
                 while True:
                     t0 = time.monotonic()
@@ -102,16 +103,19 @@ def create_app(runtime: RuntimeBackend, config: Optional[NeoConfig] = None) -> F
                         viewers = state["mjpeg_viewers"]
                     if viewers <= 0:
                         break
-                    frame = runtime.get_latest_frame()
+                    if callable(get_with_seq):
+                        frame, fseq = get_with_seq()
+                    else:
+                        frame = runtime.get_latest_frame()
+                        fseq = id(frame) if frame is not None else 0
                     jpg: Optional[bytes] = None
                     if frame is not None:
-                        fid = id(frame)
-                        if fid == last_frame_id and cached_jpg is not None:
+                        if fseq == last_frame_seq and cached_jpg is not None:
                             jpg = cached_jpg
                         else:
                             jpg = await asyncio.to_thread(_encode_frame, frame)
                             if jpg is not None:
-                                last_frame_id = fid
+                                last_frame_seq = fseq
                                 cached_jpg = jpg
                     else:
                         if placeholder_jpg is None:

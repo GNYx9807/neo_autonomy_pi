@@ -112,15 +112,63 @@ def test_full_ws_flight_flow_and_html_report(tmp_path: Path):
             assert _send("set_flight_profile", {"profile": "CINEMATIC"})["ok"] is True
             assert _send("set_flight_mode", {"mode": "CIRCLE"})["ok"] is True
             assert _send("set_orbit_params", {"direction": -1, "speed_pct": 0.22})["ok"] is True
+            assert _send("set_follow_distance", {"offset": 15})["ok"] is True
             assert _send("toggle_tracking")["ok"] is True
             time.sleep(0.15)
             assert _send("blackbox_bookmark")["ok"] is True
             assert _send("emergency_stop")["ok"] is True
+            assert _send("demo_start", {"file_path": str(video_path)})["ok"] is True
+            assert _send("demo_stop")["ok"] is True
+
+        snap = runtime.get_snapshot()
+        assert snap["orbit"]["direction"] == -1
+        assert snap["follow_distance"] == 15
+        assert "max_speed" in snap
+        frame, seq = runtime.get_latest_frame_with_seq()
+        assert frame is not None and seq >= 1
 
         time.sleep(0.15)
         rep = client.get("/report")
         assert rep.status_code == 200
         assert "<svg" in rep.text
         assert "Uçuş Raporu" in rep.text
+
+        csv_files = list((tmp_path / "logs").glob("flight_*/telemetry.csv"))
+        assert len(csv_files) == 1
+        csv_lines = csv_files[0].read_text(encoding="utf-8").strip().splitlines()
+        assert len(csv_lines) > 1  # header + at least 1 BlackBoxSample
     finally:
         runtime.stop()
+
+
+def test_byte_tracker_time_expiry_and_video_dropped_frames(tmp_path: Path):
+    from neo.capture.demo_source import VideoFileSource
+    from neo.vision.detector_base import Detection
+    from neo.vision.tracker import SimpleByteTracker
+
+    bt = SimpleByteTracker(max_lost_sec=1.0)
+    d = Detection(track_id=-1, cls_id=2, label="car", conf=0.9, x1=10, y1=10, x2=50, y2=50)
+    out1 = bt.update([d], now=10.0)
+    assert len(out1) == 1 and out1[0].track_id == 1
+
+    # Within 1.0s, track stays alive even with empty detections
+    bt.update([], now=10.5)
+    out2 = bt.update([d], now=10.8)
+    assert out2[0].track_id == 1
+
+    # After >1.0s without detections, track expires and gets a new ID
+    bt.update([], now=12.0)
+    out3 = bt.update([d], now=12.1)
+    assert out3[0].track_id == 2
+
+    img_path = tmp_path / "static.png"
+    cv2.imwrite(str(img_path), np.zeros((64, 64, 3), dtype=np.uint8))
+    src = VideoFileSource(img_path, target_fps=60.0)
+    assert src.start()
+    try:
+        time.sleep(0.12)
+        assert src.dropped_frames >= 1
+        ok, fd = src.get_latest_frame()
+        assert ok and fd is not None
+    finally:
+        src.stop()

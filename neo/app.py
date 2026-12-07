@@ -194,6 +194,8 @@ class NeoRuntime:
         self._latest_axes: AxisCommand = AxisCommand()
         self._latest_alert: Alert = Alert("ok", "Sistem Hazır", "Bekleniyor.")
         self._calibrating_side: Optional[str] = None
+        self._follow_distance_offset: int = 0
+        self._live_frame_source: FrameSource = self.frame_source
         self._fps = 0.0
         self._latency_ms = 0.0
 
@@ -320,6 +322,61 @@ class NeoRuntime:
                 with self._lock:
                     self._latest_alert = res.alert
 
+            if self.blackbox.is_active:
+                with self._lock:
+                    fd_cur = self._latest_frame_data
+                    axes_now = self._latest_axes
+                now_mono = time.monotonic()
+                t_arr_ms = (fd_cur.t_arrival * 1000.0) if fd_cur is not None else 0.0
+                t_dec_ms = (fd_cur.t_decoded * 1000.0) if fd_cur is not None else 0.0
+                frame_age_ms = max(0.0, (now_mono - fd_cur.t_arrival) * 1000.0) if fd_cur is not None else 0.0
+                sat = ",".join(
+                    k for k, v in (
+                        ("roll", axes_now.roll),
+                        ("pitch", axes_now.pitch),
+                        ("yaw", axes_now.yaw),
+                        ("throttle", axes_now.throttle),
+                    )
+                    if abs(v) >= 0.98
+                )
+                small_frame = (
+                    cv2.resize(frame, (240, 135), interpolation=cv2.INTER_AREA)
+                    if frame is not None
+                    else None
+                )
+                self.blackbox.submit_sample(
+                    BlackBoxSample(
+                        timestamp_ms=int(time.time() * 1000),
+                        t_arrival_ms=t_arr_ms,
+                        t_decoded_ms=t_dec_ms,
+                        t_inference_ms=tr.inference_ms if tr is not None else 0.0,
+                        t_control_send_ms=now_mono * 1000.0,
+                        dt_ms=dt * 1000.0,
+                        frame_age_ms=frame_age_ms,
+                        vision_inf_ms=tr.inference_ms if tr is not None else 0.0,
+                        dropped_frames=self.frame_source.dropped_frames,
+                        track_state=tr.track_state if tr is not None else "LOST",
+                        target_class=tr.locked_target.label if (tr is not None and tr.locked_target is not None) else "",
+                        conf=tr.yolo_conf if tr is not None else 0.0,
+                        raw_bbox=tr.raw_bbox if tr is not None else None,
+                        ema_bbox=tr.ema_bbox if tr is not None else None,
+                        reject_reason=tr.reject_reason if tr is not None else "",
+                        flight_mode=self.fsm.flight_mode.value,
+                        orbit_dir=self.pd.orbit_direction,
+                        orbit_speed=self.pd.orbit_speed_pct,
+                        roll_cmd=axes_now.roll,
+                        pitch_cmd=axes_now.pitch,
+                        yaw_cmd=axes_now.yaw,
+                        throttle_cmd=axes_now.throttle,
+                        saturated_axes=sat,
+                        frame_w=fw,
+                        frame_h=fh,
+                        frame_luma=tr.frame_luma if tr is not None else 0.0,
+                        blur_score=tr.blur_score if tr is not None else 0.0,
+                    ),
+                    small_frame=small_frame,
+                )
+
             self._fps = 1.0 / dt if self._fps == 0.0 else (0.9 * self._fps + 0.1 * (1.0 / dt))
             remain = period - (time.perf_counter() - t0)
             if remain > 0:
@@ -328,6 +385,11 @@ class NeoRuntime:
     def get_latest_frame(self) -> Optional[np.ndarray]:
         with self._lock:
             return self._latest_frame
+
+    def get_latest_frame_with_seq(self) -> tuple[Optional[np.ndarray], int]:
+        with self._lock:
+            seq = self._latest_frame_data.seq if self._latest_frame_data is not None else 0
+            return (self._latest_frame, seq)
 
     def get_snapshot(self) -> Dict[str, Any]:
         with self._lock:
@@ -365,6 +427,9 @@ class NeoRuntime:
                 "left_radius": lr,
                 "right_radius": rr,
             },
+            "orbit": {"direction": self.pd.orbit_direction, "speed_pct": self.pd.orbit_speed_pct},
+            "follow_distance": self._follow_distance_offset,
+            "max_speed": self.fsm.max_speed_pct,
             "alert": {"severity": alert.severity, "title": alert.title, "instruction": alert.instruction},
             "keys": {
                 "toggle_tracking": self.config.web.key_toggle_tracking,
@@ -400,7 +465,9 @@ class NeoRuntime:
             self.fsm.apply_profile(str(args.get("profile", "BALANCED")))
             return {"ok": True}
         if name == "set_follow_distance":
-            self.tracker.set_relative_distance_offset(int(args.get("offset", 0)))
+            offset = int(args.get("offset", 0))
+            self._follow_distance_offset = max(-50, min(50, offset))
+            self.tracker.set_relative_distance_offset(self._follow_distance_offset)
             return {"ok": True}
         if name == "set_max_speed":
             pct = self.fsm.set_max_speed_pct(int(args.get("pct", 50)))
@@ -443,6 +510,30 @@ class NeoRuntime:
             return {"ok": chosen is not None}
         if name == "blackbox_bookmark":
             self.blackbox.trigger_incident("MANUAL_BOOKMARK", "Web Arayüz (G)")
+            return {"ok": True}
+        if name == "demo_start":
+            file_path = str(args.get("file_path", "")).strip()
+            if not file_path or not os.path.isfile(file_path):
+                return {"ok": False, "reason": "file_not_found"}
+            self.frame_source.stop()
+            src = VideoFileSource(file_path, max_width=self.config.scrcpy.max_size)
+            if not src.start():
+                return {"ok": False, "reason": "demo_start_failed"}
+            with self._lock:
+                self.frame_source = src
+                self._last_det_seq = 0
+                self._latest_frame = None
+                self._latest_frame_data = None
+            return {"ok": True}
+        if name == "demo_stop":
+            self.frame_source.stop()
+            if self._live_frame_source is not None and self._live_frame_source is not self.frame_source:
+                self._live_frame_source.start()
+                with self._lock:
+                    self.frame_source = self._live_frame_source
+                    self._last_det_seq = 0
+                    self._latest_frame = None
+                    self._latest_frame_data = None
             return {"ok": True}
         return {"ok": False, "reason": "unknown_command"}
 

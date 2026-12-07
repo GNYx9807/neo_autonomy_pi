@@ -85,11 +85,11 @@ class SimpleByteTracker:
         self,
         high_conf: float = 0.25,
         iou_thresh: float = 0.25,
-        max_lost_frames: int = 15,
+        max_lost_sec: float = 1.5,
     ) -> None:
         self._high_conf = high_conf
         self._iou_thresh = iou_thresh
-        self._max_lost = max_lost_frames
+        self._max_lost_sec = float(max_lost_sec)
         self._next_id = 1
         self._tracks: Dict[int, _TrackSlot] = {}
 
@@ -102,7 +102,7 @@ class SimpleByteTracker:
             to_del = []
             for tid, slot in self._tracks.items():
                 slot.missed += 1
-                if slot.missed > self._max_lost:
+                if (now - slot.last_ts) > self._max_lost_sec:
                     to_del.append(tid)
             for tid in to_del:
                 del self._tracks[tid]
@@ -166,7 +166,7 @@ class SimpleByteTracker:
         for tid, slot in self._tracks.items():
             if tid not in matched_tids:
                 slot.missed += 1
-                if slot.missed > self._max_lost:
+                if (now - slot.last_ts) > self._max_lost_sec:
                     to_del.append(tid)
         for tid in to_del:
             del self._tracks[tid]
@@ -453,7 +453,12 @@ class TargetTracker:
     def _compute_luma_blur(frame: np.ndarray) -> Tuple[float, float]:
         try:
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
-            return (float(np.mean(gray)), float(cv2.Laplacian(gray, cv2.CV_64F).var()))
+            h, w = gray.shape[:2]
+            if w > 160 or h > 90:
+                small = cv2.resize(gray, (160, 90), interpolation=cv2.INTER_AREA)
+            else:
+                small = gray
+            return (float(np.mean(small)), float(cv2.Laplacian(small, cv2.CV_64F).var()))
         except Exception:
             return (120.0, 100.0)
 
@@ -589,6 +594,7 @@ class TargetTracker:
             ap = self.alpha_pos
             self._smooth_cx = ap * k_cx + (1.0 - ap) * self._smooth_cx
             self._smooth_cy = ap * k_cy + (1.0 - ap) * self._smooth_cy
+            self._last_seen_ts = time.monotonic()
             self._seq_counter += 1
             det = Detection(
                 track_id=self.locked_track_id,

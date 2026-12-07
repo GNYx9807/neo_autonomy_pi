@@ -26,6 +26,7 @@ class OnnxDetector(Detector):
         self._session = None
         self._input_name = "images"
         self._ready = False
+        self._blob = np.empty((1, 3, self.input_size, self.input_size), dtype=np.float32)
 
     def load(self) -> None:
         import onnxruntime as ort  # type: ignore
@@ -55,7 +56,8 @@ class OnnxDetector(Detector):
             return []
         orig_h, orig_w = frame.shape[:2]
         padded, ratio, pad = letterbox(frame, self.input_size)
-        rgb = cv2.cvtColor(padded, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-        blob = np.transpose(rgb, (2, 0, 1))[np.newaxis, ...]
-        outputs = self._session.run(None, {self._input_name: blob})
+        rgb = cv2.cvtColor(padded, cv2.COLOR_BGR2RGB)
+        chw = np.transpose(rgb, (2, 0, 1))
+        np.multiply(chw, 1.0 / 255.0, out=self._blob[0], casting="unsafe")
+        outputs = self._session.run(None, {self._input_name: self._blob})
         return decode_yolo_output(outputs[0], (orig_h, orig_w), ratio, pad, conf_threshold, classes)

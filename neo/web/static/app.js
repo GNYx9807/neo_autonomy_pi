@@ -26,9 +26,21 @@
     const pin = encodeURIComponent(pinInput.value || "");
     ws = new WebSocket(`${proto}//${location.host}/ws?pin=${pin}`);
 
+    const img = document.getElementById("previewImg");
+    if (img && !img.dataset.retryBound) {
+      img.dataset.retryBound = "1";
+      img.onerror = () => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          setTimeout(() => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              img.src = `/api/stream.mjpeg?t=${Date.now()}`;
+            }
+          }, 1000);
+        }
+      };
+    }
     ws.onopen = () => {
       overlay.classList.remove("visible");
-      const img = document.getElementById("previewImg");
       if (img) img.src = `/api/stream.mjpeg?t=${Date.now()}`;
     };
     ws.onmessage = (ev) => {
@@ -64,6 +76,32 @@
 
     document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === s.flight_mode));
     document.querySelectorAll(".prof-btn").forEach(b => b.classList.toggle("active", b.dataset.prof === s.flight_profile));
+
+    if (s.orbit) {
+      orbitDir = s.orbit.direction >= 0 ? 1 : -1;
+      document.getElementById("orbitCwBtn").classList.toggle("active", orbitDir === 1);
+      document.getElementById("orbitCcwBtn").classList.toggle("active", orbitDir === -1);
+      const orbPct = Math.round((s.orbit.speed_pct || 0.25) * 100);
+      const orbSlider = document.getElementById("orbitSlider");
+      if (document.activeElement !== orbSlider) {
+        orbSlider.value = String(orbPct);
+        document.getElementById("orbitVal").textContent = `${orbPct}%`;
+      }
+    }
+    if (typeof s.follow_distance === "number") {
+      const dSlider = document.getElementById("distSlider");
+      if (document.activeElement !== dSlider) {
+        dSlider.value = String(s.follow_distance);
+        document.getElementById("distVal").textContent = `${s.follow_distance}%`;
+      }
+    }
+    if (typeof s.max_speed === "number") {
+      const sSlider = document.getElementById("speedSlider");
+      if (document.activeElement !== sSlider) {
+        sSlider.value = String(s.max_speed);
+        document.getElementById("speedVal").textContent = `${s.max_speed}%`;
+      }
+    }
 
     drawHud(s);
   }

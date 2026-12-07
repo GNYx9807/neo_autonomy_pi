@@ -294,10 +294,17 @@ class ScrcpyStreamSource(FrameSource):
 
     def _decode_loop(self) -> None:
         codec = av.CodecContext.create("h264", "r")
+        try:
+            codec.thread_count = 2
+        except Exception:
+            pass
         vsock = self.session.video_socket
         if vsock is None:
             self._running = False
             return
+
+        reconnect_attempts = 0
+        max_reconnects = 5
 
         while not self._stop_event.is_set():
             try:
@@ -307,10 +314,28 @@ class ScrcpyStreamSource(FrameSource):
                     continue
                 payload = ScrcpySession._recv_exact(vsock, pkt_size)
                 t_arr = time.monotonic()
+                reconnect_attempts = 0
             except (TimeoutError, socket.timeout):
                 continue
             except OSError:
-                break
+                reconnect_attempts += 1
+                if reconnect_attempts > max_reconnects or self._stop_event.is_set():
+                    break
+                self.session.stop()
+                if self._stop_event.wait(0.5):
+                    break
+                if not self.session.start():
+                    continue
+                new_vsock = self.session.video_socket
+                if new_vsock is None:
+                    continue
+                vsock = new_vsock
+                codec = av.CodecContext.create("h264", "r")
+                try:
+                    codec.thread_count = 2
+                except Exception:
+                    pass
+                continue
 
             try:
                 packets = codec.parse(payload)
