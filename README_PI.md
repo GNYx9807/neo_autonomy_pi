@@ -13,7 +13,7 @@
 
 ## İlk kurulum (Raspberry Pi OS Lite 64-bit)
 
-Bu adımların tamamı Pi üzerinde uygulanır. Proje `staging` dalından alınır; yalnızca uzak repoya gönderilmiş commit'ler Pi'ye gelir. Önceki yerel değişiklikler push edilmediyse bu özellikler klonda bulunmaz.
+Bu adımların tamamı Pi üzerinde uygulanır. Proje `main` dalından alınır; yalnızca uzak repoya gönderilmiş commit'ler Pi'ye gelir. Önceki yerel değişiklikler push edilmediyse bu özellikler klonda bulunmaz.
 
 1. Git ve temel sistem araçlarını kurun, projeyi indirin:
 
@@ -90,8 +90,8 @@ scrcpy --version
 ```bash
 cd ~/neo_autonomy_pi
 sudo systemctl stop neo-autonomy-pi.service  # servis kullanılıyorsa
-git switch staging
-git pull --ff-only origin staging
+git switch main
+git pull --ff-only origin main
 ./setup_pi.sh
 sudo systemctl start neo-autonomy-pi.service # servis kullanılıyorsa
 ```

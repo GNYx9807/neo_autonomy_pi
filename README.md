@@ -156,8 +156,8 @@ Automated CI runs these same checks via [.github/workflows/ci.yml](.github/workf
 ```bash
 cd ~/neo_autonomy_pi
 sudo systemctl stop neo-autonomy-pi.service
-git switch staging
-git pull --ff-only origin staging
+git switch main
+git pull --ff-only origin main
 ./setup_pi.sh
 sudo systemctl start neo-autonomy-pi.service
 ```
