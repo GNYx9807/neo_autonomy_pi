@@ -27,7 +27,7 @@ It connects to an **Android phone** running **DJI Fly** over USB, runs **YOLOv8n
 sudo apt update && sudo apt install -y git wget adb meson ninja-build pkg-config libsdl2-dev \
   libavcodec-dev libavdevice-dev libavformat-dev libavutil-dev libswresample-dev libusb-1.0-0-dev
 
-git clone --branch staging https://github.com/GNYx9807/neo_autonomy_pi.git ~/neo_autonomy_pi
+git clone https://github.com/GNYx9807/neo_autonomy_pi.git ~/neo_autonomy_pi
 
 git clone --branch v3.1 --depth 1 https://github.com/Genymobile/scrcpy.git /tmp/scrcpy-3.1
 cd /tmp/scrcpy-3.1 && ./install_release.sh

@@ -21,7 +21,7 @@ Bu adımların tamamı Pi üzerinde uygulanır. Proje `staging` dalından alın�
 sudo apt update
 sudo apt install -y git wget
 cd ~
-git clone --branch staging https://github.com/GNYx9807/neo_autonomy_pi.git
+git clone https://github.com/GNYx9807/neo_autonomy_pi.git
 cd neo_autonomy_pi
 ```
 
