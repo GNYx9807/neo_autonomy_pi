@@ -413,10 +413,9 @@ class Phase1EngineAndSignalTests(unittest.TestCase):
         with mock.patch.object(web_main, "_ACTIVE_ENGINE", fake_engine):
             web_main._signal_handler(15, None)
 
-        self.assertTrue(fake_engine._estop_flag.is_set())
+        fake_engine.request_emergency_stop.assert_called_once_with()
         self.assertTrue(fake_engine._stop_event.is_set())
         self.assertTrue(fake_engine._shutdown_requested)
-        fake_engine.request_emergency_stop.assert_not_called()
 
 
 if __name__ == "__main__":

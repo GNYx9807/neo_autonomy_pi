@@ -51,7 +51,7 @@ class Phase4SecurityTests(unittest.TestCase):
             self.assertEqual(resp.status_code, 403, ep)
 
         # MJPEG client cap enforced with 429
-        with mock.patch("server.video.PreviewEncoder.get_stats", return_value={"clients": MAX_VIDEO_CLIENTS}):
+        with mock.patch("server.video.PreviewEncoder.try_add_client", return_value=False):
             resp_vid = client.get("/video", headers={"host": "127.0.0.1:8000"})
             self.assertEqual(resp_vid.status_code, 429)
 
@@ -81,9 +81,13 @@ class Phase4VideoAndUploadsTests(unittest.TestCase):
             huge_shape.size = 100
             huge_shape.shape = (8000, 8000, 3)  # 64 MP > 40 MP limit
             self.assertGreater(8000 * 8000, MAX_IMAGE_PIXELS)
-            with mock.patch("server.uploads.cv2.imread", return_value=huge_shape):
+            with mock.patch("server.uploads._probe_image_dimensions", return_value=(8000, 8000)):
                 self.assertFalse(validate_media_file(p))
-            with mock.patch("server.uploads.cv2.imread", return_value=huge):
+            with mock.patch("server.uploads._probe_image_dimensions", return_value=(1, 1)), \
+                 mock.patch("server.uploads.cv2.imread", return_value=huge_shape):
+                self.assertFalse(validate_media_file(p))
+            with mock.patch("server.uploads._probe_image_dimensions", return_value=(1, 1)), \
+                 mock.patch("server.uploads.cv2.imread", return_value=huge):
                 self.assertTrue(validate_media_file(p))
 
     def test_prune_uploads_dir_caps_file_count(self) -> None:

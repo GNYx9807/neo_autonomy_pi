@@ -241,7 +241,9 @@ class SystemMetricsSampler:
             now = time.monotonic()
             cpu_pct = 0.0
             if self._linux_prev_wall is not None and self._linux_prev_cpu is not None and now > self._linux_prev_wall:
-                cpu_pct = max(0.0, (cpu_seconds - self._linux_prev_cpu) / (now - self._linux_prev_wall) * 100.0)
+                ncpu = max(1, os.cpu_count() or 1)
+                raw_pct = (cpu_seconds - self._linux_prev_cpu) / (now - self._linux_prev_wall) * 100.0
+                cpu_pct = max(0.0, min(100.0, raw_pct / float(ncpu)))
             self._linux_prev_wall, self._linux_prev_cpu = now, cpu_seconds
             return (round(cpu_pct, 1), round(max(0.0, rss_kb) / 1024.0, 1))
 

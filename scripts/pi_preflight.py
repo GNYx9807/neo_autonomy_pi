@@ -183,6 +183,10 @@ def _find_dualsense_evdev() -> Optional[object]:
         name = (getattr(dev, "name", "") or "").lower()
         if any(k in name for k in ("dualsense", "wireless controller", "sony")):
             return dev
+        try:
+            dev.close()
+        except Exception:
+            pass
     return None
 
 
@@ -195,30 +199,36 @@ def check_dualsense(interactive: bool = False) -> CheckResult:
         return CheckResult("DualSense (evdev)", "WARN", f"evdev cihaz taraması başarısız: {exc}")
     if dev is None:
         return CheckResult("DualSense (evdev)", "WARN", "Sony/DualSense kol bağlı değil (opsiyonel).")
-    dev_name = getattr(dev, "name", "DualSense")
-    dev_path = getattr(dev, "path", "")
-    if interactive:
-        print(f"[PAD] 5 saniye canlı test başlıyor: {dev_name} ({dev_path}) — Stick / Circle / Triangle deneyin...")
-        deadline = time.monotonic() + 5.0
-        seen = 0
-        try:
-            import select
+    try:
+        dev_name = getattr(dev, "name", "DualSense")
+        dev_path = getattr(dev, "path", "")
+        if interactive:
+            print(f"[PAD] 5 saniye canlı test başlıyor: {dev_name} ({dev_path}) — Stick / Circle / Triangle deneyin...")
+            deadline = time.monotonic() + 5.0
+            seen = 0
+            try:
+                import select
 
-            while time.monotonic() < deadline:
-                r, _, _ = select.select([dev.fd], [], [], 0.2)
-                if not r:
-                    continue
-                for event in dev.read():
-                    if event.type in (evdev.ecodes.EV_ABS, evdev.ecodes.EV_KEY):
-                        seen += 1
-                        if event.type == evdev.ecodes.EV_KEY and event.value == 1:
-                            print(f"  [KEY] code={event.code}")
-                        elif event.type == evdev.ecodes.EV_ABS and seen % 10 == 0:
-                            print(f"  [ABS] code={event.code} val={event.value}")
-        except Exception as exc:
-            return CheckResult("DualSense (evdev)", "WARN", f"Etkileşimli test hatası: {exc}")
-        return CheckResult("DualSense (evdev)", "OK", f"{dev_name} ({dev_path}) — {seen} olay alındı.")
-    return CheckResult("DualSense (evdev)", "OK", f"{dev_name} ({dev_path}) algılandı.")
+                while time.monotonic() < deadline:
+                    r, _, _ = select.select([dev.fd], [], [], 0.2)
+                    if not r:
+                        continue
+                    for event in dev.read():
+                        if event.type in (evdev.ecodes.EV_ABS, evdev.ecodes.EV_KEY):
+                            seen += 1
+                            if event.type == evdev.ecodes.EV_KEY and event.value == 1:
+                                print(f"  [KEY] code={event.code}")
+                            elif event.type == evdev.ecodes.EV_ABS and seen % 10 == 0:
+                                print(f"  [ABS] code={event.code} val={event.value}")
+            except Exception as exc:
+                return CheckResult("DualSense (evdev)", "WARN", f"Etkileşimli test hatası: {exc}")
+            return CheckResult("DualSense (evdev)", "OK", f"{dev_name} ({dev_path}) — {seen} olay alındı.")
+        return CheckResult("DualSense (evdev)", "OK", f"{dev_name} ({dev_path}) algılandı.")
+    finally:
+        try:
+            dev.close()
+        except Exception:
+            pass
 
 
 def parse_throttled_flags(output: str) -> Optional[int]:

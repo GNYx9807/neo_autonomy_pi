@@ -12,6 +12,7 @@ export class DiagDrawer {
     this._sysRam = document.getElementById("diagSysRam");
     this._btnClose = document.getElementById("btnDiagClose");
     this._timer = null;
+    this._polling = false;
 
     this._btnClose.addEventListener("click", () => this.toggle(false));
   }
@@ -28,6 +29,8 @@ export class DiagDrawer {
   }
 
   async _poll() {
+    if (this._polling) return;
+    this._polling = true;
     try {
       const res = await fetch("/api/diag");
       if (!res.ok) return;
@@ -37,6 +40,9 @@ export class DiagDrawer {
       if (this._procRam) setTextIfChanged(this._procRam, `${Number(sys.proc_ram_mb || 0).toFixed(1)} MB`);
       if (this._sysRam) setTextIfChanged(this._sysRam, `${Number(sys.sys_ram_pct || 0).toFixed(1)}%`);
       setTextIfChanged(this._pre, JSON.stringify(d, null, 2));
-    } catch (_e) {}
+    } catch (_e) {
+    } finally {
+      this._polling = false;
+    }
   }
 }

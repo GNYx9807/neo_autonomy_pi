@@ -115,7 +115,8 @@ def test_slow_hybrid_init_does_not_lock_state_and_stale_init_is_discarded():
             return False, (0, 0, 0, 0)
     with patch.object(vt, '_create_csrt_tracker', return_value=SlowInit()):
         vt.select_target_at(350, 150, [_det()])
-        thread = threading.Thread(target=lambda: vt.evaluate_detections([_det()], now=10.0))
+        vt.evaluate_detections([_det()], now=10.0)
+        thread = threading.Thread(target=lambda: vt.evaluate_detections([], now=10.1))
         thread.start()
         try:
             assert started.wait(1)
@@ -220,6 +221,7 @@ def test_ego_motion_update_does_not_wait_on_tracker_state_lock():
 
 
 def test_pd_derivative_uses_tenth_second_inference_interval():
+    pd_ref = PDController(AppConfig())
     def derivative(dt):
         pd = PDController(AppConfig())
         pd.compute(target_cx=640, current_area=10000, target_area=10000,
@@ -227,7 +229,11 @@ def test_pd_derivative_uses_tenth_second_inference_interval():
         pd.compute(target_cx=740, current_area=10000, target_area=10000,
                    frame_width=1280, joy_cx=1000, joy_cy=400, dt=dt)
         return pd._filt_d_err_x
-    assert abs(derivative(.1) * 2 - derivative(.05)) < 1e-9
+    d_10 = derivative(.1)
+    d_05 = derivative(.05)
+    expected_ratio = (pd_ref._deriv_lpf_alpha(0.1) / 0.1) / (pd_ref._deriv_lpf_alpha(0.05) / 0.05)
+    assert d_10 < d_05
+    assert abs((d_10 / d_05) - expected_ratio) < 1e-9
 
 
 def test_detection_lock_rejects_negative_ids_and_roi_chooses_valid_id():
@@ -346,12 +352,13 @@ def test_linux_proc_metrics_without_ps_and_with_fallback():
     with patch('engine.system_metrics.sys.platform', 'linux'), \
          patch('builtins.open', side_effect=fake_open), \
          patch('engine.system_metrics.os.sysconf', return_value=100), \
+         patch('engine.system_metrics.os.cpu_count', return_value=4), \
          patch('engine.system_metrics.time.monotonic', side_effect=[10.0, 10.0, 11.0, 11.0]), \
          patch('engine.system_metrics._sample_linux_sys_ram_pct', return_value=55.0), \
          patch('engine.system_metrics._sample_posix_ps') as ps:
         first, second = sampler.sample_once(), sampler.sample_once()
     assert first.proc_cpu_pct == 0 and first.proc_ram_mb == 20
-    assert second.proc_cpu_pct == 100 and second.proc_ram_mb == 20 and second.sys_ram_pct == 55
+    assert second.proc_cpu_pct == 25.0 and second.proc_ram_mb == 20 and second.sys_ram_pct == 55
     ps.assert_not_called()
     with patch('engine.system_metrics.sys.platform', 'linux'), patch('builtins.open', side_effect=OSError), \
          patch('engine.system_metrics._sample_posix_ps', return_value=(4, 20)) as ps, \

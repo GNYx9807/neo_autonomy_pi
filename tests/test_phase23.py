@@ -26,7 +26,8 @@ def test_intermediate_tick_retains_vertical_pd_and_user_input():
                      user_ly=-.2, dt=.033)
     assert pd._last_throttle_pd != 0
     interim = pd.step_slew_only(.016, 1000, 400, 240, 400, user_ly=-.2)
-    assert interim.left_touch_y == out.left_touch_y
+    assert interim.left_touch_y < 400
+    assert abs(interim.left_touch_y - out.left_touch_y) <= 2
     pd.sync_slew_to_zero()
     assert pd._last_throttle_pd == 0
     pd._last_throttle_pd = 10

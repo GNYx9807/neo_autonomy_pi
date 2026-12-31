@@ -480,33 +480,74 @@ class FlightEngine:
             rcr = data.get("right_center_ratio")
             if isinstance(lcr, list) and len(lcr) == 2:
                 try:
-                    self._left_center_ratio = (float(lcr[0]), float(lcr[1]))
-                except (ValueError, TypeError):
+                    lx_r, ly_r = float(lcr[0]), float(lcr[1])
+                    if (
+                        not isinstance(lcr[0], bool)
+                        and not isinstance(lcr[1], bool)
+                        and math.isfinite(lx_r)
+                        and math.isfinite(ly_r)
+                        and 0.0 <= lx_r <= 1.0
+                        and 0.0 <= ly_r <= 1.0
+                    ):
+                        self._left_center_ratio = (lx_r, ly_r)
+                    else:
+                        self._left_center_ratio = None
+                except (ValueError, TypeError, OverflowError):
                     self._left_center_ratio = None
             if isinstance(rcr, list) and len(rcr) == 2:
                 try:
-                    self._right_center_ratio = (float(rcr[0]), float(rcr[1]))
-                except (ValueError, TypeError):
+                    rx_r, ry_r = float(rcr[0]), float(rcr[1])
+                    if (
+                        not isinstance(rcr[0], bool)
+                        and not isinstance(rcr[1], bool)
+                        and math.isfinite(rx_r)
+                        and math.isfinite(ry_r)
+                        and 0.0 <= rx_r <= 1.0
+                        and 0.0 <= ry_r <= 1.0
+                    ):
+                        self._right_center_ratio = (rx_r, ry_r)
+                    else:
+                        self._right_center_ratio = None
+                except (ValueError, TypeError, OverflowError):
                     self._right_center_ratio = None
             for attr, key in (
                 ("_left_radius_ratio", "left_radius_ratio"),
                 ("_right_radius_ratio", "right_radius_ratio"),
             ):
                 val = data.get(key)
-                if isinstance(val, (int, float)) and float(val) > 0.0:
+                if (
+                    not isinstance(val, bool)
+                    and isinstance(val, (int, float))
+                    and math.isfinite(float(val))
+                    and float(val) > 0.0
+                ):
                     setattr(self, attr, float(val))
 
             lc = data.get("left_center")
             rc = data.get("right_center")
             if isinstance(lc, list) and len(lc) == 2 and self._left_center_ratio is None:
                 try:
-                    self._left_joystick_center = (float(lc[0]), float(lc[1]))
-                except (ValueError, TypeError):
+                    lx_v, ly_v = float(lc[0]), float(lc[1])
+                    if (
+                        not isinstance(lc[0], bool)
+                        and not isinstance(lc[1], bool)
+                        and math.isfinite(lx_v)
+                        and math.isfinite(ly_v)
+                    ):
+                        self._left_joystick_center = (lx_v, ly_v)
+                except (ValueError, TypeError, OverflowError):
                     pass
             if isinstance(rc, list) and len(rc) == 2 and self._right_center_ratio is None:
                 try:
-                    self._joystick_center = (float(rc[0]), float(rc[1]))
-                except (ValueError, TypeError):
+                    rx_v, ry_v = float(rc[0]), float(rc[1])
+                    if (
+                        not isinstance(rc[0], bool)
+                        and not isinstance(rc[1], bool)
+                        and math.isfinite(rx_v)
+                        and math.isfinite(ry_v)
+                    ):
+                        self._joystick_center = (rx_v, ry_v)
+                except (ValueError, TypeError, OverflowError):
                     pass
 
             profile = str(data.get("flight_profile", "BALANCED"))
@@ -819,8 +860,11 @@ class FlightEngine:
             if self._is_tracking and track_res.target_lost:
                 if self._yaw_search_active:
                     if (
-                        time.monotonic() - self._yaw_search_start_ts
-                    ) >= self.config.yaw_search_duration_sec:
+                        self._safe_mode_enabled
+                        or not self.config.yaw_search_enabled
+                        or (time.monotonic() - self._yaw_search_start_ts)
+                        >= self.config.yaw_search_duration_sec
+                    ):
                         self._yaw_search_active = False
                         self.tracker.set_yaw_search_active(False)
                         self._on_target_lost()
@@ -1117,6 +1161,7 @@ class FlightEngine:
                     except Exception:
                         small_frame = None
                     self._last_bb_frame_seq = self._frame_seq
+                metrics_snap = self._metrics_sampler.snapshot()
                 bb_sample = BlackBoxSample(
                     timestamp_ms=int(time.time() * 1000),
                     dt_ms=dt * 1000.0,
@@ -1180,9 +1225,9 @@ class FlightEngine:
                     dynamic_conf_thresh=track_res.dynamic_conf_thresh,
                     coast_taper=track_res.coast_taper,
                     search_yaw_active=self._yaw_search_active,
-                    proc_cpu_pct=self._metrics_sampler.snapshot().proc_cpu_pct,
-                    proc_ram_mb=self._metrics_sampler.snapshot().proc_ram_mb,
-                    sys_ram_pct=self._metrics_sampler.snapshot().sys_ram_pct,
+                    proc_cpu_pct=metrics_snap.proc_cpu_pct,
+                    proc_ram_mb=metrics_snap.proc_ram_mb,
+                    sys_ram_pct=metrics_snap.sys_ram_pct,
                 )
                 self.blackbox.submit_sample(bb_sample, small_frame)
 
@@ -1282,8 +1327,15 @@ class FlightEngine:
                     except Exception as exc:
                         print(f"[FRAME-SRC-ERR] start failed: {exc}")
                     if started:
-                        self._scrcpy_started = True
-                        self._next_scrcpy_retry_ts = 0.0
+                        if self.demo_source.is_demo_mode or self._closed or self._shutdown_requested:
+                            try:
+                                self.frame_source.stop()
+                            except Exception:
+                                pass
+                            self._scrcpy_started = False
+                        else:
+                            self._scrcpy_started = True
+                            self._next_scrcpy_retry_ts = 0.0
                     else:
                         self._next_scrcpy_retry_ts = time.monotonic() + 2.5
                         src_err = getattr(self.frame_source, "last_error", "")
@@ -1439,7 +1491,11 @@ class FlightEngine:
 
     def _cmd_set_follow_distance(self, cmd_id: int, args: Dict[str, Any]) -> CommandAck:
         offset = args.get("offset")
-        if isinstance(offset, bool) or not isinstance(offset, (int, float)):
+        if (
+            isinstance(offset, bool)
+            or not isinstance(offset, (int, float))
+            or not math.isfinite(float(offset))
+        ):
             return CommandAck(cmd_id, False, "invalid_args")
         val = int(offset)
         if val < -50 or val > 50:
@@ -1449,7 +1505,11 @@ class FlightEngine:
 
     def _cmd_set_max_speed(self, cmd_id: int, args: Dict[str, Any]) -> CommandAck:
         pct_raw = args.get("pct")
-        if isinstance(pct_raw, bool) or not isinstance(pct_raw, (int, float)):
+        if (
+            isinstance(pct_raw, bool)
+            or not isinstance(pct_raw, (int, float))
+            or not math.isfinite(float(pct_raw))
+        ):
             return CommandAck(cmd_id, False, "invalid_args")
         pct = int(pct_raw)
         if pct < 20 or pct > 100:
@@ -1479,7 +1539,11 @@ class FlightEngine:
             or direction not in (-1, 1)
         ):
             return CommandAck(cmd_id, False, "invalid_args")
-        if isinstance(speed_pct, bool) or not isinstance(speed_pct, (int, float)):
+        if (
+            isinstance(speed_pct, bool)
+            or not isinstance(speed_pct, (int, float))
+            or not math.isfinite(float(speed_pct))
+        ):
             return CommandAck(cmd_id, False, "invalid_args")
         sp = float(speed_pct)
         if sp < self.config.orbit_min_speed_pct or sp > self.config.orbit_max_speed_pct:
@@ -1491,8 +1555,11 @@ class FlightEngine:
     def _cmd_set_joystick_radius(self, cmd_id: int, args: Dict[str, Any]) -> CommandAck:
         side = str(args.get("side", "")).upper()
         rad_raw = args.get("radius_px")
-        if side not in ("LEFT", "RIGHT") or isinstance(rad_raw, bool) or not isinstance(
-            rad_raw, (int, float)
+        if (
+            side not in ("LEFT", "RIGHT")
+            or isinstance(rad_raw, bool)
+            or not isinstance(rad_raw, (int, float))
+            or not math.isfinite(float(rad_raw))
         ):
             return CommandAck(cmd_id, False, "invalid_args")
         if side == "LEFT" and not (
@@ -1543,9 +1610,9 @@ class FlightEngine:
             fh = int(args["fh"])
             lx, ly, lrad = float(left["cx"]), float(left["cy"]), int(left["radius_px"])
             rx, ry, rrad = float(right["cx"]), float(right["cy"]), int(right["radius_px"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             return CommandAck(cmd_id, False, "invalid_args")
-        if fw <= 0 or fh <= 0:
+        if fw <= 0 or fh <= 0 or not all(math.isfinite(v) for v in (lx, ly, rx, ry)):
             return CommandAck(cmd_id, False, "invalid_args")
 
         self._left_joystick_center = (lx, ly)
@@ -1584,9 +1651,9 @@ class FlightEngine:
             fy = float(args["fy"])
             fw = int(args["fw"])
             fh = int(args["fh"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             return CommandAck(cmd_id, False, "invalid_args")
-        if fw <= 0 or fh <= 0:
+        if fw <= 0 or fh <= 0 or not (math.isfinite(fx) and math.isfinite(fy)):
             return CommandAck(cmd_id, False, "invalid_args")
 
         orient_alert = self.health.check_orientation(fw, fh)
@@ -1659,9 +1726,9 @@ class FlightEngine:
             y2 = float(args["y2"])
             fw = int(args["fw"])
             fh = int(args["fh"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             return CommandAck(cmd_id, False, "invalid_args")
-        if fw <= 0 or fh <= 0:
+        if fw <= 0 or fh <= 0 or not all(math.isfinite(v) for v in (x1, y1, x2, y2)):
             return CommandAck(cmd_id, False, "invalid_args")
         if self.health.check_orientation(fw, fh) is not None:
             return CommandAck(cmd_id, False, "portrait_rejected")
@@ -1794,6 +1861,7 @@ class FlightEngine:
 
     def _apply_settings_dict(self, vals: Dict[str, Any], save: bool = True) -> None:
         """PORT: MainWindow._apply_settings_dict"""
+        prev_safe_mode = self._safe_mode_enabled
         if "safe_mode_enabled" in vals:
             self._safe_mode_enabled = bool(vals["safe_mode_enabled"])
         for key, val in vals.items():
@@ -1802,18 +1870,25 @@ class FlightEngine:
             if key in SETTINGS_KEYS and hasattr(self.config, key):
                 setattr(self.config, key, val)
 
+        if self._safe_mode_enabled or not self.config.yaw_search_enabled:
+            if self._yaw_search_active:
+                self._yaw_search_active = False
+                self.tracker.set_yaw_search_active(False)
+
         self.pd.deadzone_x_px = float(self.config.deadzone_x_px)
         self.pd.deadzone_area_ratio = float(self.config.deadzone_area_ratio)
         self.pd.set_min_effective_stick(float(self.config.min_effective_stick))
         limit_pct = int(round(self.config.safe_mode_speed_limit * 100))
         if self._safe_mode_enabled:
             new_speed = min(self._max_speed_pct, limit_pct)
-        else:
+        elif prev_safe_mode and not self._safe_mode_enabled:
             new_speed = (
                 max(self._max_speed_pct, 80)
                 if self._max_speed_pct <= limit_pct
                 else self._max_speed_pct
             )
+        else:
+            new_speed = self._max_speed_pct
         self._max_speed_pct = max(20, min(100, new_speed))
         self.pd.set_speed_limit(self._max_speed_pct / 100.0)
 
@@ -1919,27 +1994,34 @@ class FlightEngine:
     def _ui_watchdog_loop(self) -> None:
         """PORT: MainWindow._ui_watchdog_loop"""
         while not self._watchdog_stop_event.wait(0.05):
-            active_touch = (
-                self._autonomy_active
-                or self._last_ds_sticks[4]
-                or self.adb.is_touch_active
-            )
-            if not active_touch:
-                continue
-            elapsed = time.monotonic() - self._heartbeat_ts
-            if elapsed > self.config.ui_watchdog_timeout_sec:
-                self._is_tracking = False
-                ok = self.adb.release_touch(emergency=True)
-                self.dualsense.set_autonomous_active(False)
-                self._stop_blackbox_async()
-                if ok:
-                    title = "UI Donması Algılandı (Watchdog)"
-                    instr = f"Arayüz {elapsed:.2f} sn yanıt vermedi. Güvenlik için joystick bırakıldı."
-                else:
-                    title = "Sanal Joystick Bırakılamadı! Kontrolü Devralın"
-                    instr = "UI donması sonrası sanal joystick bırakma komutu başarısız oldu!"
-                with self._cross_thread_lock:
-                    self._watchdog_alert_pending = (instr, Alert("critical", title, instr))
+            try:
+                active_touch = (
+                    self._autonomy_active
+                    or self._last_ds_sticks[4]
+                    or bool(getattr(self.adb, "is_touch_active", False))
+                )
+                if not active_touch:
+                    continue
+                elapsed = time.monotonic() - self._heartbeat_ts
+                if elapsed > self.config.ui_watchdog_timeout_sec:
+                    self._is_tracking = False
+                    try:
+                        ok = bool(self.adb.release_touch(emergency=True))
+                    except Exception as exc:
+                        ok = False
+                        print(f"[WATCHDOG-ERR] release_touch failed: {type(exc).__name__}: {exc}")
+                    self.dualsense.set_autonomous_active(False)
+                    self._stop_blackbox_async()
+                    if ok:
+                        title = "UI Donması Algılandı (Watchdog)"
+                        instr = f"Arayüz {elapsed:.2f} sn yanıt vermedi. Güvenlik için joystick bırakıldı."
+                    else:
+                        title = "Sanal Joystick Bırakılamadı! Kontrolü Devralın"
+                        instr = "UI donması sonrası sanal joystick bırakma komutu başarısız oldu!"
+                    with self._cross_thread_lock:
+                        self._watchdog_alert_pending = (instr, Alert("critical", title, instr))
+            except Exception as exc:
+                print(f"[WATCHDOG-ERR] Watchdog döngü hatası: {type(exc).__name__}: {exc}")
 
     def _set_tracking(self, active: bool, emergency: bool = False) -> bool:
         """PORT: MainWindow._set_tracking"""
@@ -2256,5 +2338,8 @@ class FlightEngine:
         self.inference_worker.stop()
         self.health_worker.stop()
         self.dualsense.stop()
+        op_thread = getattr(self, "_frame_src_op_thread", None)
+        if op_thread is not None and op_thread.is_alive():
+            op_thread.join(timeout=1.5)
         self.frame_source.close()
         self.adb.close()

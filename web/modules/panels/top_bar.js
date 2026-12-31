@@ -64,9 +64,15 @@ export class TopBarPanel {
       this._shutdownBtn.blur();
       if (!confirm("Yer istasyonu ve uçuş kayıtları güvenle kapatılacak. Devam edilsin mi?")) return;
       try {
-        await fetch("/api/shutdown", { method: "POST" });
+        const res = await fetch("/api/shutdown", { method: "POST" });
+        if (!res.ok) {
+          this._store.setToast("critical", "Kapatma Başarısız", `Sunucu yanıtı: HTTP ${res.status}`);
+          return;
+        }
         this._store.setToast("warning", "Kapatılıyor", "Güvenli kapatma başlatıldı.");
-      } catch (_e) {}
+      } catch (_e) {
+        this._store.setToast("critical", "Kapatma Başarısız", "Sunucuya ulaşılamadı.");
+      }
     });
   }
 

@@ -56,6 +56,7 @@ export class InputController {
     this._ws = ws;
     this._dragMode = null; // null | "roi" | "handle"
     this._dragSide = null;
+    this._activePointerId = null;
     this._startClient = null;
     this._startCss = null;
 
@@ -85,6 +86,7 @@ export class InputController {
 
     this._canvas.addEventListener("pointerdown", (ev) => {
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      if (this._activePointerId !== null) return;
       const s = this._store.state;
       if (!s || s.frame_w <= 0 || s.frame_h <= 0) return;
       const rect = this._canvas.getBoundingClientRect();
@@ -92,8 +94,10 @@ export class InputController {
       const cssY = ev.clientY - rect.top;
 
       // Check ring drag handles first
-      const handleSide = this._hitRingHandle(cssX, cssY, rect, s);
+      const hitRadius = ev.pointerType === "touch" ? 22 : 10;
+      const handleSide = this._hitRingHandle(cssX, cssY, rect, s, hitRadius);
       if (handleSide) {
+        this._activePointerId = ev.pointerId;
         this._dragMode = "handle";
         this._dragSide = handleSide;
         if (this._canvas.setPointerCapture) {
@@ -102,6 +106,7 @@ export class InputController {
         return;
       }
 
+      this._activePointerId = ev.pointerId;
       this._dragMode = "roi";
       this._startClient = { x: ev.clientX, y: ev.clientY };
       this._startCss = { x: cssX, y: cssY };
@@ -111,7 +116,7 @@ export class InputController {
     });
 
     window.addEventListener("pointermove", (ev) => {
-      if (!this._dragMode) return;
+      if (!this._dragMode || ev.pointerId !== this._activePointerId) return;
       const s = this._store.state;
       if (!s || s.frame_w <= 0 || s.frame_h <= 0) return;
       const rect = this._canvas.getBoundingClientRect();
@@ -145,19 +150,34 @@ export class InputController {
     });
 
     const endPointer = (ev) => {
-      if (!this._dragMode) return;
+      if (!this._dragMode || ev.pointerId !== this._activePointerId) return;
       const mode = this._dragMode;
+      const dragSide = this._dragSide;
       const startClient = this._startClient;
       this._dragMode = null;
       this._dragSide = null;
+      this._activePointerId = null;
       this._startClient = null;
       this._startCss = null;
       this._store.setRoiDraft(null);
 
-      if (ev.type === "pointercancel" || mode !== "roi" || !startClient) return;
+      if (ev.type === "pointercancel") return;
       const s = this._store.state;
       if (!s || s.frame_w <= 0 || s.frame_h <= 0) return;
       const rect = this._canvas.getBoundingClientRect();
+
+      if (mode === "handle" && dragSide) {
+        const pt = clientToFrame(ev.clientX, ev.clientY, rect, s.frame_w, s.frame_h);
+        if (!pt) return;
+        const center = dragSide === "LEFT" ? s.joystick.left.center : s.joystick.right.center;
+        if (!center) return;
+        const dist = Math.hypot(pt.fx - center[0], pt.fy - center[1]);
+        const rad = clampRadius(dist, s.joystick.min_radius_px, s.joystick.max_radius_px);
+        this._ws.sendCommand("set_joystick_radius", { side: dragSide, radius_px: rad });
+        return;
+      }
+
+      if (mode !== "roi" || !startClient) return;
       const dist = Math.hypot(ev.clientX - startClient.x, ev.clientY - startClient.y);
       if (dist >= 10) {
         const p1 = clientToFrame(startClient.x, startClient.y, rect, s.frame_w, s.frame_h);
@@ -208,13 +228,13 @@ export class InputController {
     );
   }
 
-  _hitRingHandle(cssX, cssY, rect, s) {
+  _hitRingHandle(cssX, cssY, rect, s, hitRadius = 10) {
     if (!s.joystick) return null;
     for (const [side, j] of [["RIGHT", s.joystick.right], ["LEFT", s.joystick.left]]) {
       if (!j.center || (side === "LEFT" && !j.enabled)) continue;
       const p = frameToCanvas(j.center[0], j.center[1], rect.width, rect.height, s.frame_w, s.frame_h);
       const r = (j.radius_px / s.frame_h) * rect.height;
-      if (Math.hypot(cssX - (p.x + r), cssY - p.y) <= 10) return side;
+      if (Math.hypot(cssX - (p.x + r), cssY - p.y) <= hitRadius) return side;
     }
     return null;
   }

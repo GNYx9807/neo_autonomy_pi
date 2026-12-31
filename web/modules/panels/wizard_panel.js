@@ -13,6 +13,7 @@ export class WizardPanel {
     this._sliderDragging = { orbit: false, dist: false, speed: false };
     this._sliderLockUntil = { orbit: 0, dist: 0, speed: 0 };
     this._sliderLastSent = { orbit: 0, dist: 0, speed: 0 };
+    this._autoCalInFlight = false;
 
     // Status dots & alert
     this._dotPhone = document.getElementById("dotPhone");
@@ -91,24 +92,29 @@ export class WizardPanel {
   }
 
   _bindSlider(key, el, labelEl, formatFn, sendFn) {
+    let needsEndSend = false;
     const lock = (ms) => {
       this._sliderLockUntil[key] = performance.now() + ms;
     };
     const startDrag = () => {
       this._sliderDragging[key] = true;
+      needsEndSend = true;
       lock(800);
     };
     const endDrag = () => {
+      const shouldSend = this._sliderDragging[key] || needsEndSend;
       this._sliderDragging[key] = false;
+      needsEndSend = false;
       lock(400);
       clearTimeout(this._debounceTimers.get(key));
       setTextIfChanged(labelEl, formatFn(el.value));
-      sendFn();
+      if (shouldSend) sendFn();
     };
     el.addEventListener("pointerdown", startDrag);
     el.addEventListener("mousedown", startDrag);
     el.addEventListener("touchstart", startDrag, { passive: true });
     el.addEventListener("input", () => {
+      needsEndSend = true;
       lock(800);
       setTextIfChanged(labelEl, formatFn(el.value));
       this._throttled(key, 60, sendFn);
@@ -220,6 +226,8 @@ export class WizardPanel {
 
     this._btnAutoCal.addEventListener("click", async () => {
       this._btnAutoCal.blur();
+      if (this._autoCalInFlight) return;
+      this._autoCalInFlight = true;
       this._btnAutoCal.disabled = true;
       try {
         const res = await fetch("/api/calibrate/auto", { method: "POST" });
@@ -241,7 +249,9 @@ export class WizardPanel {
         setClassIfChanged(this._autoCalNote, "warn-line");
         this._autoCalNote.hidden = false;
       } finally {
-        this._btnAutoCal.disabled = false;
+        this._autoCalInFlight = false;
+        const st = this._store.state;
+        setDisabledIfChanged(this._btnAutoCal, Boolean(st && st.tracking_active) || this._autoCalInFlight);
       }
     });
 
@@ -387,7 +397,7 @@ export class WizardPanel {
     }
 
     // Joystick calibration
-    setDisabledIfChanged(this._btnAutoCal, Boolean(s.tracking_active));
+    setDisabledIfChanged(this._btnAutoCal, Boolean(s.tracking_active) || this._autoCalInFlight);
     const leftEnabled = Boolean(s.joystick.left.enabled);
     setDisabledIfChanged(this._btnCalLeft, !leftEnabled);
     setDisabledIfChanged(this._numRadLeft, !leftEnabled);

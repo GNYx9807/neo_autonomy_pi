@@ -233,6 +233,7 @@ class HealthPollWorker:
         self._adb_probed = False
         self._rot_poll_counter = 0
         self._last_logged_dev_state: Optional[str] = None
+        self._bridge_start_thread: Optional[threading.Thread] = None
 
         self._latest_status: Tuple[bool, bool, bool, bool, str, bool] = (
             False,
@@ -278,6 +279,17 @@ class HealthPollWorker:
             self._thread.join(timeout=1.5)
             self._thread = None
 
+    def _start_scrcpy_bridge_async(self) -> None:
+        if self._bridge_start_thread is not None and self._bridge_start_thread.is_alive():
+            return
+        t = threading.Thread(
+            target=self._adb.start_scrcpy_control_bridge,
+            name="ScrcpyBridgeStartThread",
+            daemon=True,
+        )
+        self._bridge_start_thread = t
+        t.start()
+
     def _run_loop(self) -> None:
         while not self._stop_event.is_set():
             with self._lock:
@@ -292,6 +304,9 @@ class HealthPollWorker:
             if dev_state != self._last_logged_dev_state:
                 self._last_logged_dev_state = dev_state
                 print(f"[ADB-DURUM] Cihaz durumu: {dev_state}")
+            landscape_ok = self._health.is_landscape(
+                fw, fh, device_serial=self._config.adb_device_serial
+            )
             if phone_ok and not self._adb_probed:
                 self._adb.reset_control_bridge_retry()
                 with self._lock:
@@ -299,21 +314,19 @@ class HealthPollWorker:
                         True,
                         self._dualsense.is_connected(),
                         demo,
-                        self._health.is_landscape(
-                            fw, fh, device_serial=self._config.adb_device_serial
-                        ),
+                        landscape_ok,
                         self._tracker.device,
                         self._adb.supports_dual_touch,
                     )
                 touch_dev = self._adb.query_touch_device()
                 if touch_dev is None:
-                    self._adb.start_scrcpy_control_bridge()
+                    self._start_scrcpy_bridge_async()
                 self._adb.query_screen_size()
                 self._adb.query_screen_rotation()
                 self._adb_probed = True
             elif phone_ok:
                 if not self._adb.supports_dual_touch:
-                    self._adb.start_scrcpy_control_bridge()
+                    self._start_scrcpy_bridge_async()
                 self._rot_poll_counter += 1
                 if self._rot_poll_counter >= 2:
                     self._rot_poll_counter = 0
@@ -324,9 +337,6 @@ class HealthPollWorker:
                 self._adb_probed = False
                 self._rot_poll_counter = 0
             ds_ok = self._dualsense.is_connected()
-            landscape_ok = self._health.is_landscape(
-                fw, fh, device_serial=self._config.adb_device_serial
-            )
             status = (
                 phone_ok,
                 ds_ok,

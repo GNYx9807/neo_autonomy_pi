@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import asyncio
-from collections import deque
 from contextlib import asynccontextmanager
 import json
 import mimetypes
-import os
 from pathlib import Path
 import time
-from typing import Any, Deque, Dict, Optional, Set
+from typing import Any, Callable, Dict, Optional, Set
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
@@ -23,8 +22,6 @@ from server.security import (
     SESSION_COOKIE_NAME,
     SlidingWindowRateLimiter,
     build_security_headers,
-    is_allowed_host,
-    is_allowed_origin,
     is_same_origin_request,
     verify_token,
 )
@@ -120,8 +117,8 @@ def create_app(
 
     def _notify_server_shutdown_sync() -> None:
         if ws_loop is not None and ws_loop.is_running():
-            fut = asyncio.run_coroutine_threadsafe(_broadcast_server_shutdown(), ws_loop)
             try:
+                fut = asyncio.run_coroutine_threadsafe(_broadcast_server_shutdown(), ws_loop)
                 fut.result(timeout=0.25)
             except Exception:
                 pass
@@ -167,11 +164,17 @@ def create_app(
 
     def _on_engine_event(kind: str, payload: Dict[str, Any]) -> None:
         if ws_loop is not None and not ws_loop.is_closed():
-            ws_loop.call_soon_threadsafe(_broadcast_event, kind, payload)
+            try:
+                ws_loop.call_soon_threadsafe(_broadcast_event, kind, payload)
+            except RuntimeError:
+                pass
 
     def _on_engine_ack(ack: CommandAck) -> None:
         if ws_loop is not None and not ws_loop.is_closed():
-            ws_loop.call_soon_threadsafe(_broadcast_ack, ack)
+            try:
+                ws_loop.call_soon_threadsafe(_broadcast_ack, ack)
+            except RuntimeError:
+                pass
 
     engine.add_event_listener(_on_engine_event)
     engine.add_ack_listener(_on_engine_ack)
@@ -211,7 +214,7 @@ def create_app(
                     "<!doctype html><html><head><meta charset='utf-8'>"
                     "<title>Neo Autonomy — Token Girişi</title></head>"
                     "<body><h2>Neo Autonomy Erişim Tokenı</h2>"
-                    "<form method='get' action='/'>"
+                    "<form method='post' action='/auth'>"
                     "<input type='password' name='token' placeholder='Token girin' autofocus required>"
                     "<button type='submit'>Bağlan</button>"
                     "</form></body></html>",
@@ -223,6 +226,32 @@ def create_app(
         if idx.is_file():
             return FileResponse(str(idx), media_type="text/html; charset=utf-8")
         return HTMLResponse("<!doctype html><html><body><h1>Neo Autonomy Web</h1></body></html>")
+
+    @app.post("/auth")
+    async def post_auth(request: Request):
+        host = request.headers.get("host")
+        origin = request.headers.get("origin")
+        if not is_same_origin_request(origin, host, port, allow_lan=allow_lan):
+            raise HTTPException(status_code=403, detail="forbidden_origin")
+        buf = bytearray()
+        async for chunk in request.stream():
+            buf.extend(chunk)
+            if len(buf) > 4096:
+                raise HTTPException(status_code=413, detail="payload_too_large")
+        raw_body = buf.decode("utf-8", errors="ignore")
+        form = parse_qs(raw_body)
+        candidate = (form.get("token") or [""])[0].strip()
+        if not verify_token(candidate, session_token):
+            raise HTTPException(status_code=401, detail="invalid_token")
+        resp = RedirectResponse(url="/", status_code=303)
+        resp.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=session_token,
+            httponly=True,
+            samesite="lax",
+            path="/",
+        )
+        return resp
 
     @app.get("/static/{rel_path:path}")
     async def get_static(request: Request, rel_path: str):
@@ -249,7 +278,7 @@ def create_app(
         _require_cookie(request)
         origin = request.headers.get("origin")
         host = request.headers.get("host")
-        if origin and not is_same_origin_request(origin, host, port, allow_lan=allow_lan):
+        if not is_same_origin_request(origin, host, port, allow_lan=allow_lan):
             raise HTTPException(status_code=403, detail="forbidden_origin")
 
     @app.post("/api/demo/upload")
@@ -304,11 +333,10 @@ def create_app(
     @app.get("/video")
     async def get_video(request: Request) -> StreamingResponse:
         _require_cookie(request)
-        if preview.get_stats().get("clients", 0) >= MAX_VIDEO_CLIENTS:
+        if not preview.try_add_client(MAX_VIDEO_CLIENTS):
             raise HTTPException(status_code=429, detail="too_many_video_clients")
 
         async def _mjpeg_gen():
-            preview.add_client()
             last_seq = -1
             try:
                 while True:
@@ -327,14 +355,18 @@ def create_app(
             finally:
                 preview.remove_client()
 
-        return StreamingResponse(
-            _mjpeg_gen(),
-            media_type="multipart/x-mixed-replace; boundary=frame",
-            headers={
-                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-                "Pragma": "no-cache",
-            },
-        )
+        try:
+            return StreamingResponse(
+                _mjpeg_gen(),
+                media_type="multipart/x-mixed-replace; boundary=frame",
+                headers={
+                    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                    "Pragma": "no-cache",
+                },
+            )
+        except Exception:
+            preview.remove_client()
+            raise
 
     @app.websocket("/ws")
     async def ws_endpoint(ws: WebSocket) -> None:
@@ -344,8 +376,8 @@ def create_app(
         host = ws.headers.get("host")
         if (
             not verify_token(cookie, session_token)
-            or not is_allowed_origin(origin, port, allow_lan=allow_lan)
-            or not is_allowed_host(host, port, allow_lan=allow_lan)
+            or not origin
+            or not is_same_origin_request(origin, host, port, allow_lan=allow_lan)
         ):
             await ws.close(code=1008)
             return

@@ -47,7 +47,7 @@ def acquire_process_lock(root_dir: Optional[Path] = None) -> Path:
     base = (root_dir or Path(__file__).resolve().parent.parent).resolve()
     lock_path = base / LOCK_FILENAME
     if fcntl is not None:
-        fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+        fd: Optional[int] = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
         try:
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -57,7 +57,6 @@ def acquire_process_lock(root_dir: Optional[Path] = None) -> Path:
                     holder_pid = int(raw)
                 except (OSError, ValueError):
                     holder_pid = -1
-                os.close(fd)
                 raise RuntimeError(
                     f"UYARI: NEO AUTONOMY ZATEN ÇALIŞIYOR (PID={holder_pid}, {lock_path}). "
                     "AYNI TELEFONA İKİ SÜRECİN DOKUNMASINI ÖNLEMEK İÇİN BAŞLATMA DURDURULDU."
@@ -77,13 +76,15 @@ def acquire_process_lock(root_dir: Optional[Path] = None) -> Path:
             os.lseek(fd, 0, os.SEEK_SET)
             os.write(fd, str(os.getpid()).encode("utf-8"))
             _HELD_LOCK_FDS[lock_path] = fd
+            fd = None
             return lock_path
         except Exception:
-            if lock_path not in _HELD_LOCK_FDS:
+            if fd is not None:
                 try:
                     os.close(fd)
                 except OSError:
                     pass
+                fd = None
             raise
 
     if lock_path.exists():
@@ -113,13 +114,14 @@ def release_process_lock(lock_path: Optional[Path]) -> None:
         return
     resolved = lock_path.resolve()
     fd = _HELD_LOCK_FDS.pop(resolved, None)
-    try:
-        if lock_path.exists():
-            txt = lock_path.read_text(encoding="utf-8").strip()
-            if txt == str(os.getpid()):
-                lock_path.unlink()
-    except OSError:
-        pass
+    if fcntl is None:
+        try:
+            if lock_path.exists():
+                txt = lock_path.read_text(encoding="utf-8").strip()
+                if txt == str(os.getpid()):
+                    lock_path.unlink()
+        except OSError:
+            pass
     if fd is not None:
         try:
             if fcntl is not None:

@@ -28,9 +28,10 @@ class CommandQueue:
     """Bounded thread-safe command queue with command-id deduplication."""
 
     def __init__(self, max_recent_ids: int = 1024, max_queue_size: int = 256) -> None:
+        max_recent = max(0, int(max_recent_ids))
         self._queue: queue.Queue[Command] = queue.Queue(maxsize=max_queue_size)
         self._lock = threading.Lock()
-        self._recent_order: Deque[int] = deque(maxlen=max_recent_ids)
+        self._recent_order: Deque[int] = deque(maxlen=max_recent)
         self._recent_set: Set[int] = set()
 
     def enqueue(self, cmd: Command) -> Optional[CommandAck]:
@@ -38,16 +39,18 @@ class CommandQueue:
         with self._lock:
             if cmd.cmd_id in self._recent_set:
                 return CommandAck(cmd.cmd_id, False, "duplicate_id")
-            if len(self._recent_order) == self._recent_order.maxlen:
-                oldest = self._recent_order.popleft()
-                self._recent_set.discard(oldest)
-            self._recent_order.append(cmd.cmd_id)
-            self._recent_set.add(cmd.cmd_id)
-        try:
-            self._queue.put_nowait(cmd)
+            try:
+                self._queue.put_nowait(cmd)
+            except queue.Full:
+                return CommandAck(cmd.cmd_id, False, "queue_full")
+            maxlen = self._recent_order.maxlen or 0
+            if maxlen > 0:
+                if len(self._recent_order) == maxlen:
+                    oldest = self._recent_order.popleft()
+                    self._recent_set.discard(oldest)
+                self._recent_order.append(cmd.cmd_id)
+                self._recent_set.add(cmd.cmd_id)
             return None
-        except queue.Full:
-            return CommandAck(cmd.cmd_id, False, "queue_full")
 
     def drain_all(self) -> list[Command]:
         items: list[Command] = []

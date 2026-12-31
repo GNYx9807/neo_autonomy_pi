@@ -8,6 +8,7 @@ export class Store {
     this.versionMismatch = false;
     this.roiDraft = null; // { x1, y1, x2, y2 } in canvas CSS px
     this.toast = null; // { severity, title, instruction, ts }
+    this._toastTimer = null;
     this.settingsOpen = false;
     this.diagOpen = false;
     this._subs = new Set();
@@ -42,7 +43,11 @@ export class Store {
 
   setConnStatus(status, rttMs) {
     this.connStatus = status;
-    if (rttMs > 0) this.rttMs = rttMs;
+    if (status !== "connected") {
+      this.rttMs = 0;
+    } else if (rttMs > 0) {
+      this.rttMs = rttMs;
+    }
     this._notify();
   }
 
@@ -57,7 +62,13 @@ export class Store {
   }
 
   setToast(severity, title, instruction) {
+    clearTimeout(this._toastTimer);
     this.toast = { severity, title, instruction, ts: Date.now() };
+    this._toastTimer = setTimeout(() => {
+      this._toastTimer = null;
+      this.toast = null;
+      this._notify();
+    }, 3500);
     this._notify();
   }
 

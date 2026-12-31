@@ -37,6 +37,12 @@ html, body {
   overflow: hidden;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
 .mono {
   font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
@@ -52,6 +58,7 @@ html, body {
 }
 
 .topbar {
+  flex: 0 0 48px;
   height: 48px;
   padding: 0 16px;
   background: var(--card);
@@ -88,7 +95,8 @@ html, body {
 .badge-muted { background: rgba(142, 142, 147, 0.18); color: var(--muted); }
 
 .workspace {
-  height: calc(100vh - 48px);
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
 }
 
@@ -140,11 +148,11 @@ html, body {
     min-height: 0;
     height: auto;
     min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: auto;
   }
 
   .topbar {
+    flex: 0 0 auto;
     height: auto;
     flex-wrap: wrap;
     padding: 8px 12px;
@@ -193,6 +201,19 @@ html, body {
     background: var(--card);
     border-top: 1px solid var(--border-strong);
     padding: 8px 12px;
+  }
+
+  .diag-drawer {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: 96px;
+  }
+
+  .btn,
+  .btn-sm,
+  .seg-btn {
+    min-height: 44px;
   }
 }
 
@@ -483,7 +504,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .diag-drawer {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  bottom: 96px;
   width: 400px;
   background: var(--card);
   border: 1px solid var(--border);

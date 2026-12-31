@@ -63,6 +63,7 @@ class _SpyADB:
         self.supports_dual_touch = dual_touch
         self.dual_ok = dual_ok
         self.is_estop_latched = False
+        self.is_touch_active = False
         self.release_calls: list[bool] = []
         self.dual_calls: list[tuple] = []
         self.single_calls: list[tuple] = []

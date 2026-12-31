@@ -114,7 +114,10 @@ class Phase3ProcessLockTests(unittest.TestCase):
                 release_process_lock(lock_path)
             lock2 = acquire_process_lock(root)
             release_process_lock(lock2)
-            self.assertFalse(lock2.exists())
+            # POSIX flock does not unlink the lock file on release to avoid unlink races;
+            # verify a subsequent acquire succeeds immediately.
+            lock3 = acquire_process_lock(root)
+            release_process_lock(lock3)
 
 
 class Phase3ADBAndHealthTests(unittest.TestCase):

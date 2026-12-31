@@ -42,19 +42,29 @@ export class SettingsModal {
     });
   }
 
-  async open() {
-    this._errEl.hidden = true;
-    await this._loadSchema();
-    this._modal.hidden = false;
-    this._store.setSettingsOpen(true);
-  }
-
-  close() {
+  _cancelKeyCapture() {
     if (this._activeKeyCapture) {
       window.removeEventListener("keydown", this._activeKeyCapture, true);
       this._activeKeyCapture = null;
     }
     document.body.dataset.capturingKey = "0";
+  }
+
+  async open() {
+    this._errEl.hidden = true;
+    const ok = await this._loadSchema();
+    if (!ok) {
+      if (this._store && typeof this._store.setToast === "function") {
+        this._store.setToast("warning", "Ayarlar Yüklenemedi", "Ayar şeması sunucudan alınamadı.");
+      }
+      return;
+    }
+    this._modal.hidden = false;
+    this._store.setSettingsOpen(true);
+  }
+
+  close() {
+    this._cancelKeyCapture();
     this._modal.hidden = true;
     this._store.setSettingsOpen(false);
   }
@@ -62,13 +72,16 @@ export class SettingsModal {
   async _loadSchema() {
     try {
       const res = await fetch("/api/settings/schema");
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const data = await res.json();
       this._schema = data.schema || [];
       this._draft = { ...(data.values || {}) };
       this._renderTabs();
       this._renderFields();
-    } catch (_e) {}
+      return true;
+    } catch (_e) {
+      return false;
+    }
   }
 
   _renderTabs() {
@@ -83,6 +96,7 @@ export class SettingsModal {
       btn.className = tab === this._activeTab ? "seg-btn seg-active" : "seg-btn";
       btn.textContent = tab;
       btn.onclick = () => {
+        this._cancelKeyCapture();
         this._activeTab = tab;
         this._renderTabs();
         this._renderFields();
@@ -92,6 +106,7 @@ export class SettingsModal {
   }
 
   _renderFields() {
+    this._cancelKeyCapture();
     this._bodyEl.innerHTML = "";
     const items = this._schema.filter((s) => s.tab === this._activeTab);
     for (const item of items) {
@@ -126,20 +141,28 @@ export class SettingsModal {
         if (item.step !== undefined) inp.step = String(item.step);
         inp.value = val !== undefined ? String(val) : "";
         inp.onchange = () => {
-          this._draft[item.key] =
-            item.type === "int" ? parseInt(inp.value, 10) : parseFloat(inp.value);
+          const parsed = item.type === "int" ? parseInt(inp.value, 10) : parseFloat(inp.value);
+          if (!Number.isFinite(parsed)) {
+            inp.value = this._draft[item.key] !== undefined ? String(this._draft[item.key]) : "";
+            return;
+          }
+          this._draft[item.key] = parsed;
         };
         ctrlWrap.appendChild(inp);
       } else if (item.type === "combo") {
         const sel = document.createElement("select");
-        for (const opt of item.options || []) {
+        const options = item.options || [];
+        for (const opt of options) {
           const o = document.createElement("option");
           o.value = String(opt.value);
           o.textContent = opt.label;
           if (opt.value === val) o.selected = true;
           sel.appendChild(o);
         }
-        sel.onchange = () => { this._draft[item.key] = Number(sel.value); };
+        sel.onchange = () => {
+          const matched = options.find((opt) => String(opt.value) === sel.value);
+          this._draft[item.key] = matched ? matched.value : sel.value;
+        };
         ctrlWrap.appendChild(sel);
       } else if (item.type === "key") {
         const btn = document.createElement("button");

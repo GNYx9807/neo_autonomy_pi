@@ -6,6 +6,7 @@ from collections import deque
 import secrets
 import time
 from typing import Deque, Dict, Optional
+from urllib.parse import urlparse
 
 SESSION_COOKIE_NAME = "neo_session"
 
@@ -19,9 +20,6 @@ def verify_token(candidate: Optional[str], expected: str) -> bool:
     if not candidate or not expected:
         return False
     return secrets.compare_digest(str(candidate), str(expected))
-
-
-from urllib.parse import urlparse
 
 
 def is_allowed_origin(origin: Optional[str], port: int, *, allow_lan: bool = False) -> bool:
@@ -55,14 +53,21 @@ def is_allowed_host(host: Optional[str], port: int, *, allow_lan: bool = False) 
         return True
     if not allow_lan:
         return False
-    if any(c.isspace() for c in host) or "/" in host:
+    if any(c.isspace() for c in host) or any(ch in host for ch in ("/", "@", "?", "#")):
         return False
     try:
         parsed = urlparse(f"http://{host}")
         raw_port = parsed.port
     except ValueError:
         return False
-    if not parsed.hostname:
+    if (
+        not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path
+        or parsed.query
+        or parsed.fragment
+    ):
         return False
     eff_port = raw_port if raw_port is not None else 80
     return eff_port == port or (port == 443 and raw_port is None)
@@ -80,7 +85,7 @@ def is_same_origin_request(
         return False
     try:
         parsed_origin = urlparse(origin)
-        return bool(parsed_origin.netloc) and parsed_origin.netloc == host
+        return bool(parsed_origin.netloc) and parsed_origin.netloc.lower() == host.lower()
     except ValueError:
         return False
 
@@ -96,11 +101,13 @@ def build_security_headers(port: int, *, allow_lan: bool = False) -> Dict[str, s
         "img-src 'self' data: blob:; "
         f"connect-src {connect_src}; "
         "style-src 'self'; "
-        "script-src 'self'"
+        "script-src 'self'; "
+        "frame-ancestors 'none'"
     )
     return {
         "Content-Security-Policy": csp,
         "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
         "Referrer-Policy": "no-referrer",
     }
 

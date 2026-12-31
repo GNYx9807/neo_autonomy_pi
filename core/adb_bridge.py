@@ -484,9 +484,12 @@ class ADBBridge:
             # Release any active 2-finger dual-touch before switching to 1-finger mode
             # so pointer 1 (Right Stick) is never left stuck DOWN on Android.
             if self._dual_touch_active:
+                released_dual = False
                 if self._touch_device is not None:
-                    self._write_cmd_locked(
-                        self.build_dual_release_commands(), reset_touch_flags=False
+                    released_dual = bool(
+                        self._write_cmd_locked(
+                            self.build_dual_release_commands(), reset_touch_flags=False
+                        )
                     )
                 elif self._scrcpy_ctrl_sock is not None:
                     lx, ly = self._scrcpy_last_left
@@ -496,11 +499,15 @@ class ADBBridge:
                     u1 = self.build_scrcpy_touch_packet(1, 1, rx, ry, last_dw, last_dh, 0)
                     try:
                         self._scrcpy_ctrl_sock.sendall(u0 + u1)
+                        released_dual = True
                     except OSError as exc:
                         self._on_scrcpy_ctrl_disconnected_locked(str(exc))
                         return (False, self._last_x, self._last_y)
-                self._dual_touch_active = False
-                self._scrcpy_single_active = False
+                if released_dual:
+                    self._dual_touch_active = False
+                    self._scrcpy_single_active = False
+                else:
+                    return (False, self._last_x, self._last_y)
 
             if self._touch_device is None and self._scrcpy_ctrl_sock is not None:
                 if self._phys_long is not None and self._phys_short is not None:
@@ -648,7 +655,6 @@ class ADBBridge:
         bin_path = Path(scrcpy_bin).resolve()
         candidates.append(bin_path.parent / "scrcpy-server")
         candidates.append(bin_path.parent.parent / "share" / "scrcpy" / "scrcpy-server")
-        candidates.append(bin_path.parent.parent / "Cellar" / "scrcpy")
         # WinGet / Scoop symlink fallback: check original shutil.which path parent too
         orig_parent = Path(scrcpy_bin).parent
         candidates.append(orig_parent / "scrcpy-server")
@@ -759,7 +765,8 @@ class ADBBridge:
             except (OSError, subprocess.SubprocessError):
                 try:
                     proc.kill()
-                except OSError:
+                    proc.wait(timeout=0.5)
+                except (OSError, subprocess.SubprocessError):
                     pass
 
     def _cleanup_scrcpy_control_locked(self) -> None:
@@ -800,6 +807,7 @@ class ADBBridge:
             return False
 
         server_path, version = found
+        forwarded_port: Optional[int] = None
         try:
             push_res = subprocess.run(
                 self._adb_cmd("push", server_path, "/data/local/tmp/scrcpy-ctrl-server.jar"),
@@ -831,6 +839,7 @@ class ADBBridge:
                 with self._lock:
                     self._scrcpy_ctrl_next_retry_ts = time.monotonic() + 3.0
                 return False
+            forwarded_port = port
 
             cmd = self._adb_cmd(
                 "shell",
@@ -888,6 +897,7 @@ class ADBBridge:
                 with self._lock:
                     self._scrcpy_ctrl_proc = proc
                     self._scrcpy_ctrl_port = port
+                    forwarded_port = None
                     self._cleanup_scrcpy_control_locked()
                     self._scrcpy_ctrl_next_retry_ts = time.monotonic() + 3.0
                 return False
@@ -901,10 +911,22 @@ class ADBBridge:
                 self._scrcpy_ctrl_proc = proc
                 self._scrcpy_ctrl_port = port
                 self._scrcpy_ctrl_sock = sock
+                forwarded_port = None
             print(f"[ADB-TOUCH] scrcpy kontrol koprusu hazir (v{version}, 2-parmak multi-touch aktif)")
             return True
         except Exception as exc:
             print(f"[ADB-ERR] scrcpy kontrol koprusu baslatilamadi: {exc}")
+            if forwarded_port is not None:
+                try:
+                    subprocess.run(
+                        self._adb_cmd("forward", "--remove", f"tcp:{forwarded_port}"),
+                        capture_output=True,
+                        timeout=1.5,
+                        check=False,
+                        creationflags=_win_no_window_flags(),
+                    )
+                except (FileNotFoundError, subprocess.SubprocessError):
+                    pass
             with self._lock:
                 self._cleanup_scrcpy_control_locked()
                 self._scrcpy_ctrl_next_retry_ts = time.monotonic() + 3.0
@@ -1003,10 +1025,13 @@ class ADBBridge:
             if autonomous and self._estop_latched:
                 return False
             if self._touch_active:
-                self._write_cmd_locked(
+                up_ok = self._write_cmd_locked(
                     f"input touchscreen motionevent UP {self._last_x} {self._last_y}\n"
                 )
-                self._touch_active = False
+                if up_ok:
+                    self._touch_active = False
+                else:
+                    return False
 
             is_initial = not self._dual_touch_active
             batch = self.build_dual_touch_commands(left_raw, right_raw, is_initial)
@@ -1037,6 +1062,7 @@ class ADBBridge:
 
             if self._touch_active:
                 single_ok = False
+                scrcpy_disconnected = False
                 if self._scrcpy_single_active and self._scrcpy_ctrl_sock is not None:
                     sx, sy = self._scrcpy_last_single
                     dw, dh = self._scrcpy_last_dims
@@ -1044,6 +1070,7 @@ class ADBBridge:
                     for attempt in range(max_attempts):
                         sock = self._scrcpy_ctrl_sock
                         if sock is None:
+                            scrcpy_disconnected = True
                             break
                         try:
                             sock.sendall(up_pkt)
@@ -1052,9 +1079,11 @@ class ADBBridge:
                         except OSError as exc:
                             if attempt == max_attempts - 1:
                                 self._on_scrcpy_ctrl_disconnected_locked(str(exc))
+                                scrcpy_disconnected = True
                             else:
                                 time.sleep(0.015)
-                    self._scrcpy_single_active = False
+                    if single_ok or scrcpy_disconnected:
+                        self._scrcpy_single_active = False
                 else:
                     for attempt in range(max_attempts):
                         if self._write_cmd_locked(
@@ -1065,13 +1094,15 @@ class ADBBridge:
                             break
                         if attempt < max_attempts - 1:
                             time.sleep(0.015)
-                self._touch_active = False
-                self._scrcpy_single_active = False
+                if single_ok or scrcpy_disconnected:
+                    self._touch_active = False
+                    self._scrcpy_single_active = False
                 if not single_ok:
                     ok = False
 
             if self._dual_touch_active:
                 dual_ok = False
+                scrcpy_dual_disconnected = False
                 if self._touch_device is not None:
                     release_cmds = self.build_dual_release_commands()
                     for attempt in range(max_attempts):
@@ -1080,7 +1111,8 @@ class ADBBridge:
                             break
                         if attempt < max_attempts - 1:
                             time.sleep(0.015)
-                    self._dual_touch_active = False
+                    if dual_ok:
+                        self._dual_touch_active = False
                     ok = ok and dual_ok
                 elif self._scrcpy_ctrl_sock is not None:
                     lx, ly = self._scrcpy_last_left
@@ -1092,6 +1124,7 @@ class ADBBridge:
                     for attempt in range(max_attempts):
                         sock = self._scrcpy_ctrl_sock
                         if sock is None:
+                            scrcpy_dual_disconnected = True
                             break
                         try:
                             sock.sendall(payload)
@@ -1100,9 +1133,11 @@ class ADBBridge:
                         except OSError as exc:
                             if attempt == max_attempts - 1:
                                 self._on_scrcpy_ctrl_disconnected_locked(str(exc))
+                                scrcpy_dual_disconnected = True
                             else:
                                 time.sleep(0.015)
-                    self._dual_touch_active = False
+                    if dual_ok or scrcpy_dual_disconnected:
+                        self._dual_touch_active = False
                     ok = ok and dual_ok
             return ok
 
@@ -1131,5 +1166,10 @@ class ADBBridge:
             except (OSError, subprocess.SubprocessError):
                 if hasattr(proc, "kill"):
                     proc.kill()
+                    if hasattr(proc, "wait"):
+                        try:
+                            proc.wait(timeout=0.5)
+                        except (OSError, subprocess.SubprocessError):
+                            pass
             finally:
                 self._proc = None

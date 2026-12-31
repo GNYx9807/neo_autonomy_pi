@@ -1380,7 +1380,7 @@ class TestPhase1SafetyAndReliability(unittest.TestCase):
         self.assertEqual(attempts["n"], 3)
         self.assertFalse(adb._touch_active)
 
-        # If all 4 attempts fail, release_touch returns False and clears flags at the end
+        # If all 4 attempts fail, release_touch returns False and retains flags
         adb._touch_active = True
         adb._write_cmd_locked = lambda _c, reset_touch_flags=True: False  # type: ignore[method-assign]
         try:
@@ -1388,7 +1388,7 @@ class TestPhase1SafetyAndReliability(unittest.TestCase):
         finally:
             adb._write_cmd_locked = orig_write  # type: ignore[method-assign]
         self.assertFalse(ok_fail)
-        self.assertFalse(adb._touch_active)
+        self.assertTrue(adb._touch_active)
 
     def test_adb_rlock_reentrant_release_touch(self) -> None:
         adb = ADBBridge()

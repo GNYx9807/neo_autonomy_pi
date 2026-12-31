@@ -188,7 +188,7 @@ def _thread_excepthook(args: threading.ExceptHookArgs) -> None:
 
 def _signal_handler(_signum, _frame) -> None:  # noqa: ANN001
     if _ACTIVE_ENGINE is not None:
-        _ACTIVE_ENGINE._estop_flag.set()
+        _ACTIVE_ENGINE.request_emergency_stop()
         _ACTIVE_ENGINE._shutdown_requested = True
         _ACTIVE_ENGINE._stop_event.set()
 
@@ -374,9 +374,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                 access_file.write(launch_url + "\n")
         except OSError as exc:
             print(f"[WEB-ERR] Erişim dosyası yazılamadı: {exc}", file=sys.stderr)
-        print(f"[WEB] Arayüz hazır (LAN):   {launch_url}")
+        print(f"[WEB] Arayüz hazır (LAN):   http://{lan_ip}:{port}/ (token: {access_path.name} dosyasında)")
         if allow_lan:
-            print(f"[WEB] Yerel erişim:        {local_url}")
+            print(f"[WEB] Yerel erişim:        http://127.0.0.1:{port}/ (token: {access_path.name} dosyasında)")
         if cli_args.service:
             print("[WEB] Kalıcı servis modu aktif: sekme kapanınca takip durdurulur ve joystick bırakma denenir.")
         else:

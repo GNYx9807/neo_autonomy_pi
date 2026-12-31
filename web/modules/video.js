@@ -8,11 +8,14 @@ export class VideoView {
     this._canvas = canvasEl;
     this._aspect = 16 / 9;
     this._retryTimer = null;
+    this._stopped = false;
 
     this._img.draggable = false;
     this._img.onerror = () => {
+      if (this._stopped) return;
       clearTimeout(this._retryTimer);
       this._retryTimer = setTimeout(() => {
+        if (this._stopped) return;
         this._img.src = `/video?t=${Date.now()}`;
       }, 1000);
     };
@@ -28,7 +31,10 @@ export class VideoView {
   }
 
   stop() {
+    this._stopped = true;
     clearTimeout(this._retryTimer);
+    this._img.onerror = null;
+    this._img.removeAttribute("src");
     if (this._ro) {
       this._ro.disconnect();
       this._ro = null;

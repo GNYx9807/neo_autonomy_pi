@@ -387,6 +387,7 @@ class DualSenseGuard:
                     self.joystick = None
                     self._override_latched = False
                     self._prev_estop_pressed = False
+                    self._prev_triangle_pressed = False
                     if self._manual_was_active:
                         self._manual_was_active = False
                         if self._on_manual_sticks is not None:
@@ -463,6 +464,7 @@ class DualSenseGuard:
             self.joystick = None
             self._override_latched = False
             self._prev_estop_pressed = False
+            self._prev_triangle_pressed = False
             if self._manual_was_active:
                 self._manual_was_active = False
                 if self._on_manual_sticks is not None:

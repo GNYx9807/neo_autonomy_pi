@@ -172,8 +172,6 @@ class DirectStreamSource:
         self._last_frame_is_stale: bool = False
         self._dropped_frames: int = 0
         self.decoded_frames: int = 0
-        self._last_sig: Optional[np.ndarray] = None
-        self._last_sig_ts: float = 0.0
         self._first_frame_event = threading.Event()
         self.last_error: str = ""
         self.diagnostic_event = None
@@ -524,9 +522,10 @@ class DirectStreamSource:
                 self._record_decoded_frame(bgr)
         return decoded
 
-    def _decode_loop(self, initial_sock: socket.socket) -> None:
+    def _decode_loop(self, initial_sock: socket.socket, stop_ev: Optional[threading.Event] = None) -> None:
+        ev = stop_ev if stop_ev is not None else self._stop_event
         sock: Optional[socket.socket] = initial_sock
-        while not self._stop_event.is_set():
+        while not ev.is_set():
             if sock is None:
                 try:
                     sock = self._open_scrcpy_socket()
@@ -535,7 +534,7 @@ class DirectStreamSource:
                     sock = None
                 if sock is None:
                     self._cleanup_transport()
-                    self._stop_event.wait(2.0)
+                    ev.wait(2.0)
                     continue
                 if self.diagnostic_event is not None:
                     self.diagnostic_event("video_reconnected")
@@ -548,7 +547,7 @@ class DirectStreamSource:
             synced = False
             stream_started = time.monotonic()
             sync_buf = bytearray()
-            while not self._stop_event.is_set():
+            while not ev.is_set():
                 try:
                     data = sock.recv(16384)
                     if not data:
@@ -586,24 +585,30 @@ class DirectStreamSource:
                     self._dropped_frames += 1
                     break
             self._last_frame_is_stale = True
-            if self.diagnostic_event is not None and not self._stop_event.is_set():
+            if self.diagnostic_event is not None and not ev.is_set():
                 self.diagnostic_event("video_disconnected", reason=self.last_error[:400])
             self._cleanup_transport()
             sock = None
-            self._stop_event.wait(2.0)
+            ev.wait(2.0)
         self._cleanup_transport()
         self._running = False
 
     def start(self) -> bool:
         if self._running:
             return True
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=1.0)
+            if self._thread.is_alive():
+                self.last_error = "Önceki video akışı henüz kapanmadı."
+                return False
         try:
             self._get_av()
         except Exception as exc:
             self.last_error = f"PyAV (av) import hatası: {exc}"
             return False
 
-        self._stop_event.clear()
+        run_stop = threading.Event()
+        self._stop_event = run_stop
         self._first_frame_event.clear()
         try:
             sock = self._open_scrcpy_socket()
@@ -618,7 +623,7 @@ class DirectStreamSource:
         self._running = True
         self._thread = threading.Thread(
             target=self._decode_loop,
-            args=(sock,),
+            args=(sock, run_stop),
             name="DirectStreamThread",
             daemon=True,
         )

@@ -91,10 +91,11 @@ export class WSClient {
       } else if (msg.t === "event") {
         this._onEvent(msg.kind, msg.d);
       } else if (msg.t === "ack") {
-        const cb = this._pendingAcks.get(msg.id);
-        if (cb) {
+        const entry = this._pendingAcks.get(msg.id);
+        if (entry) {
           this._pendingAcks.delete(msg.id);
-          cb(msg);
+          clearTimeout(entry.timer);
+          entry.cb(msg);
         }
         this._onAck(msg);
       }
@@ -103,8 +104,9 @@ export class WSClient {
     ws.onclose = () => {
       clearInterval(this._pingTimer);
       this._pingSentAt.clear();
-      for (const cb of this._pendingAcks.values()) {
-        cb({ ok: false, reason: "disconnected", d: {} });
+      for (const entry of this._pendingAcks.values()) {
+        clearTimeout(entry.timer);
+        entry.cb({ ok: false, reason: "disconnected", d: {} });
       }
       this._pendingAcks.clear();
       if (this._closed) return;
@@ -143,7 +145,15 @@ export class WSClient {
       return false;
     }
     const id = this._cmdSeq++;
-    if (onAck) this._pendingAcks.set(id, onAck);
+    if (onAck) {
+      const timer = setTimeout(() => {
+        const entry = this._pendingAcks.get(id);
+        if (!entry) return;
+        this._pendingAcks.delete(id);
+        entry.cb({ ok: false, reason: "timeout", d: {} });
+      }, 10000);
+      this._pendingAcks.set(id, { cb: onAck, timer });
+    }
     this._ws.send(JSON.stringify({ t: "cmd", id, name, args }));
     return true;
   }

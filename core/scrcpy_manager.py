@@ -396,6 +396,10 @@ class ScrcpyManager:
                 self._scrcpy_proc.wait(timeout=1.5)
             except (OSError, subprocess.SubprocessError):
                 self._scrcpy_proc.kill()
+                try:
+                    self._scrcpy_proc.wait(timeout=0.5)
+                except (OSError, subprocess.SubprocessError):
+                    pass
             finally:
                 self._scrcpy_proc = None
 
@@ -904,6 +908,8 @@ class ScrcpyManager:
             elif sys.platform == "darwin" and self._macos_window_id:
                 bgr = self._capture_window_macos(self._macos_window_id)
                 if bgr is None:
+                    if mss is None:
+                        return (False, None)
                     with _macos_autorelease_pool():
                         if self._sct is None:
                             self._sct = mss.mss()

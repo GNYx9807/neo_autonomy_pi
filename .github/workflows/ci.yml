@@ -22,15 +22,20 @@ jobs:
       - name: Install Python test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --no-cache-dir numpy opencv-python-headless fastapi uvicorn websockets httpx python-multipart
+          pip install --no-cache-dir numpy opencv-python-headless fastapi uvicorn websockets httpx python-multipart pytest
 
       - name: Check setup_pi.sh syntax
         run: bash -n setup_pi.sh
 
       - name: Check Web UI JS syntax
-        run: node --check web/app.js web/selftest.js web/modules/*.js web/modules/panels/*.js web/modules/util/*.js
+        run: |
+          for f in web/app.js web/selftest.js web/modules/*.js web/modules/panels/*.js web/modules/util/*.js; do
+            node --check "$f" || exit 1
+          done
 
       - name: Run unit tests
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m unittest discover -s tests -v
+          python -m pytest -q

@@ -6,6 +6,10 @@ cd "$ROOT_DIR"
 
 ARCH="$(uname -m)"
 IMGSZ="${NEO_INFERENCE_IMGSZ:-320}"
+if ! [[ "$IMGSZ" =~ ^[0-9]+$ ]]; then
+  echo "[HATA] NEO_INFERENCE_IMGSZ sayisal olmali: ${IMGSZ}" >&2
+  exit 1
+fi
 REQ_PKGS=(
   python3-venv
   python3-dev
@@ -25,13 +29,11 @@ if ! command -v dpkg >/dev/null 2>&1; then
   echo "[HATA] Debian paket yoneticisi dpkg bulunamadi." >&2
   exit 1
 fi
-if command -v dpkg >/dev/null 2>&1; then
-  for pkg in "${REQ_PKGS[@]}"; do
-    if ! dpkg -s "$pkg" >/dev/null 2>&1; then
-      MISSING_PKGS+=("$pkg")
-    fi
-  done
-fi
+for pkg in "${REQ_PKGS[@]}"; do
+  if ! dpkg -s "$pkg" >/dev/null 2>&1; then
+    MISSING_PKGS+=("$pkg")
+  fi
+done
 
 if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
   echo "[SETUP] Eksik sistem paketleri: ${MISSING_PKGS[*]}"
@@ -92,9 +94,12 @@ if ! "${ROOT_DIR}/venv/bin/python" -c 'from core.adb_bridge import ADBBridge; im
 fi
 
 echo "[SETUP] Opsiyonel evdev paketi deneniyor..."
-if ! "${ROOT_DIR}/venv/bin/pip" install --no-cache-dir evdev >/dev/null 2>&1; then
+EVDEV_LOG="$(mktemp -t neo-evdev-install.XXXXXX.log)"
+if ! "${ROOT_DIR}/venv/bin/pip" install --no-cache-dir evdev >"$EVDEV_LOG" 2>&1; then
   echo "[UYARI] evdev derlenemedi/kurulamadi; sistem kolsuz (graceful fallback) modda calisacak."
+  tail -n 20 "$EVDEV_LOG" >&2 || true
 fi
+rm -f "$EVDEV_LOG"
 
 mkdir -p "${ROOT_DIR}/models"
 
@@ -104,15 +109,17 @@ if [ ! -f "${ROOT_DIR}/models/yolov8n.pt" ] && [ ! -d "${ROOT_DIR}/models/yolov8
 fi
 
 echo "[SETUP] YOLOv8n NCNN modeli (imgsz=${IMGSZ}) hazirlaniyor ve dogrulaniyor..."
-"${ROOT_DIR}/venv/bin/python" - <<PY
+NEO_INFERENCE_IMGSZ="${IMGSZ}" "${ROOT_DIR}/venv/bin/python" - <<'PY'
+import os
 from pathlib import Path
 from engine.detector import configure_cpu_threads, ensure_ncnn_model, is_valid_ncnn_dir
 
 configure_cpu_threads(4)
+imgsz = int(os.environ.get("NEO_INFERENCE_IMGSZ", "320"))
 resolved = ensure_ncnn_model(
     "models/yolov8n.pt",
     use_ncnn=True,
-    imgsz=int("${IMGSZ}"),
+    imgsz=imgsz,
     models_dir="models",
     auto_export=True,
 )

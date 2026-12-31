@@ -298,7 +298,12 @@ class TestWebServer(unittest.TestCase):
             acquired = acquire_process_lock(Path(tmp))
             self.assertEqual(int(acquired.read_text()), os.getpid())
             release_process_lock(acquired)
-            self.assertFalse(lock_p.exists())
+            if os.name == "posix":
+                # POSIX flock keeps the file to avoid unlink races; re-acquire must succeed
+                reacquired = acquire_process_lock(Path(tmp))
+                release_process_lock(reacquired)
+            else:
+                self.assertFalse(lock_p.exists())
 
     def test_settings_schema_excludes_rth_tab(self) -> None:
         from engine.settings_schema import SETTINGS_SCHEMA

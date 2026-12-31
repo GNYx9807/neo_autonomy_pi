@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import queue
+import shutil
 import subprocess
 import threading
 import time
@@ -210,6 +211,7 @@ class BlackBoxRecorder:
         pre_max = max(30, int(round(self.config.blackbox_ring_pre_sec * max(30, self.config.target_fps))))
         self._ring_buffer: Deque[Tuple[int, bytes]] = deque(maxlen=pre_max)
         self._pending_incidents: List[_PendingIncident] = []
+        self._io_lock = threading.Lock()
         self._csv_batch: List[List[Any]] = []
         self._last_flush_mono: float = 0.0
         self._last_thermal_mono: float = 0.0
@@ -262,6 +264,31 @@ class BlackBoxRecorder:
     def session_dir(self) -> Optional[Path]:
         return self._session_dir
 
+    @staticmethod
+    def _prune_old_sessions(logs_root: Path, max_sessions: int = 20, min_free_mb: int = 200) -> bool:
+        """Keep disk usage bounded on SD cards; returns False if critically low (<100 MB)."""
+        if not logs_root.exists():
+            return True
+        sessions = sorted(
+            [p for p in logs_root.glob("flight_*") if p.is_dir()],
+            key=lambda p: p.stat().st_mtime,
+        )
+        while len(sessions) >= max_sessions:
+            oldest = sessions.pop(0)
+            shutil.rmtree(oldest, ignore_errors=True)
+        try:
+            free_mb = shutil.disk_usage(logs_root).free / (1024 * 1024)
+            while free_mb < min_free_mb and sessions:
+                oldest = sessions.pop(0)
+                shutil.rmtree(oldest, ignore_errors=True)
+                free_mb = shutil.disk_usage(logs_root).free / (1024 * 1024)
+            if free_mb < 100:
+                print(f"[BLACKBOX-WARN] Yetersiz disk alani ({free_mb:.0f} MB); kayit atlandi.")
+                return False
+        except OSError:
+            pass
+        return True
+
     def start_session(self, session_meta: Optional[Dict[str, Any]] = None) -> Optional[Path]:
         """Start a new forensic recording session and spawn the background writer."""
         if not self.config.blackbox_enabled or self._active:
@@ -269,6 +296,13 @@ class BlackBoxRecorder:
 
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         logs_root = self._base_dir / self.config.blackbox_logs_dir
+        try:
+            logs_root.mkdir(parents=True, exist_ok=True)
+            if not self._prune_old_sessions(logs_root):
+                return None
+        except OSError as exc:
+            print(f"[BLACKBOX-ERR] Log dizini hazirlanamadi ({exc}); kayit devre disi.")
+            return None
         session_dir = logs_root / f"flight_{stamp}"
         # Avoid collision if two sessions start within the same second
         suffix = 1
@@ -386,23 +420,29 @@ class BlackBoxRecorder:
 
         self._active = False
         self._stop_event.set()
+        still_alive = False
         if self._thread is not None and self._thread.is_alive():
             self._thread.join(timeout=4.0)
+            still_alive = self._thread.is_alive()
+        if still_alive:
+            print("[BLACKBOX-WARN] Worker 4.0 sn icinde durmadi; dosya kapatma ertelendi.")
+            return self._session_dir
         self._thread = None
 
-        # Finalize any remaining pending incidents with frames collected so far
-        for pending in list(self._pending_incidents):
-            self._write_incident_to_disk(pending)
-        self._pending_incidents.clear()
+        with self._io_lock:
+            # Finalize any remaining pending incidents with frames collected so far
+            for pending in list(self._pending_incidents):
+                self._write_incident_to_disk(pending)
+            self._pending_incidents.clear()
 
-        self._flush_csv_batch()
-        if self._csv_file is not None:
-            try:
-                self._csv_file.close()
-            except Exception:
-                pass
-            self._csv_file = None
-            self._csv_writer = None
+            self._flush_csv_batch()
+            if self._csv_file is not None:
+                try:
+                    self._csv_file.close()
+                except Exception:
+                    pass
+                self._csv_file = None
+                self._csv_writer = None
 
         report_path = self._write_flight_report()
         return report_path
@@ -719,6 +759,8 @@ class BlackBoxRecorder:
         now_mono = time.monotonic()
         last_ts = self._incident_cooldowns.get(event_type, 0.0)
         if cooldown > 0.0 and (now_mono - last_ts) < cooldown:
+            return
+        if (self._written_incidents_count + len(self._pending_incidents)) >= self._max_incidents_per_session:
             return
         self._incident_cooldowns[event_type] = now_mono
 

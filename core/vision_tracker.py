@@ -1544,10 +1544,12 @@ class VisionTracker:
                 step_dt = max(0.005, min(0.1, current_ts - prev_ts)) if prev_ts is not None else 0.033
                 self._last_kalman_ts = current_ts
                 k_cx, k_cy = self._kalman.predict(step_dt)
-                pred_cx = 0.5 * k_cx + 0.5 * lin_cx + ego_px
-                pred_cy = 0.5 * k_cy + 0.5 * lin_cy
+                coast_cx = 0.5 * k_cx + 0.5 * lin_cx
+                coast_cy = 0.5 * k_cy + 0.5 * lin_cy
             else:
-                pred_cx, pred_cy = lin_cx + ego_px, lin_cy
+                coast_cx, coast_cy = lin_cx, lin_cy
+            pred_cx = coast_cx + ego_px
+            pred_cy = coast_cy
 
             reject_reason = ""
             reid_max_sec = self._get_reid_max_sec_locked()
@@ -1705,6 +1707,8 @@ class VisionTracker:
                                     seq=seq_now,
                                     ego_motion_px=ego_px,
                                 )
+                    else:
+                        self._hybrid_tracker = None
 
             if missing_sec >= reid_max_sec:
                 self._in_kalman_coast = False
@@ -1737,8 +1741,8 @@ class VisionTracker:
                 locked_target=None,
                 target_lost=False,
                 missing_duration_sec=missing_sec,
-                smooth_cx=pred_cx,
-                smooth_cy=pred_cy,
+                smooth_cx=coast_cx,
+                smooth_cy=coast_cy,
                 smooth_area=self._smooth_area,
                 smooth_height=self._smooth_height,
                 is_coasting=True,

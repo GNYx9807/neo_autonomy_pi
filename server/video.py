@@ -11,11 +11,9 @@ try:
 except ImportError:
     cv2 = None  # type: ignore
 
-import numpy as np
-
 
 class PreviewEncoder:
-    """Encodes latest raw frame (~640px, 15-20 FPS, q=70) only when clients exist."""
+    """Encodes latest raw frame (~640px, target_fps, q=70) only when clients exist."""
 
     def __init__(
         self,
@@ -64,6 +62,14 @@ class PreviewEncoder:
             self._clients += 1
         self._wake_event.set()
 
+    def try_add_client(self, max_clients: int) -> bool:
+        with self._lock:
+            if self._clients >= max(0, int(max_clients)):
+                return False
+            self._clients += 1
+        self._wake_event.set()
+        return True
+
     def remove_client(self) -> None:
         with self._lock:
             self._clients = max(0, self._clients - 1)
@@ -87,6 +93,10 @@ class PreviewEncoder:
             if not has_clients:
                 self._wake_event.wait(timeout=0.2)
                 self._wake_event.clear()
+                continue
+
+            if cv2 is None:
+                self._stop_event.wait(0.2)
                 continue
 
             t0 = time.perf_counter()

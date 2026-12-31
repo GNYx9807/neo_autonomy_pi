@@ -220,7 +220,7 @@ class IntegrationServerSecurityTests(unittest.TestCase):
             )
             self.assertEqual(resp.status_code, 403, ep)
 
-        with mock.patch("server.video.PreviewEncoder.get_stats", return_value={"clients": MAX_VIDEO_CLIENTS}):
+        with mock.patch("server.video.PreviewEncoder.try_add_client", return_value=False):
             self.assertEqual(
                 client.get("/video", headers={"host": "192.168.1.50:8000"}).status_code,
                 429,

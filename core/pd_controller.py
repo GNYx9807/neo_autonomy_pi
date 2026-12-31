@@ -278,7 +278,7 @@ class PDController:
         radius: Optional[int] = None,
         axis: Optional[str] = None,
     ) -> float:
-        """Asymmetric slew-rate + jerk limiter (S-curve): smooth accel, 3.5x faster braking."""
+        """Asymmetric slew-rate + jerk limiter (S-curve): smooth accel, 6.0x faster braking."""
         eff_radius = self.right_max_radius if radius is None else radius
         max_speed = eff_radius * self.max_stick_speed_pct_per_sec
         is_braking_or_reversing = (abs(target) < abs(prev)) or ((target * prev) < 0.0)
@@ -368,10 +368,30 @@ class PDController:
             inputs_finite = inputs_finite and math.isfinite(float(target_height))
         if target_cy is not None:
             inputs_finite = inputs_finite and math.isfinite(float(target_cy))
+        inputs_finite = (
+            inputs_finite
+            and math.isfinite(float(speed_scale))
+            and math.isfinite(float(user_lx))
+            and math.isfinite(float(user_ly))
+        )
+        if left_joy_cx is not None:
+            inputs_finite = inputs_finite and math.isfinite(float(left_joy_cx))
+        if left_joy_cy is not None:
+            inputs_finite = inputs_finite and math.isfinite(float(left_joy_cy))
         if not inputs_finite:
             self.reset()
             cx_safe = int(round(joy_cx)) if math.isfinite(float(joy_cx)) else 0
             cy_safe = int(round(joy_cy)) if math.isfinite(float(joy_cy)) else 0
+            lx_safe = (
+                int(round(left_joy_cx))
+                if (left_joy_cx is not None and math.isfinite(float(left_joy_cx)))
+                else None
+            )
+            ly_safe = (
+                int(round(left_joy_cy))
+                if (left_joy_cy is not None and math.isfinite(float(left_joy_cy)))
+                else None
+            )
             return PDOutput(
                 touch_x=cx_safe,
                 touch_y=cy_safe,
@@ -379,8 +399,8 @@ class PDController:
                 pitch_offset=0.0,
                 err_x=0.0,
                 norm_area_err=0.0,
-                left_touch_x=int(round(left_joy_cx)) if left_joy_cx is not None else None,
-                left_touch_y=int(round(left_joy_cy)) if left_joy_cy is not None else None,
+                left_touch_x=lx_safe,
+                left_touch_y=ly_safe,
                 yaw_offset=0.0,
             )
 
