@@ -12,7 +12,7 @@ cd neo_autonomy_pi
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install --no-cache-dir numpy opencv-python-headless fastapi uvicorn websockets httpx python-multipart pytest
+pip install -e '.[dev]'
 ```
 
 If you are developing on Raspberry Pi 4B with full inference dependencies, install [requirements-pi.txt](requirements-pi.txt) (or run `./setup_pi.sh`).
