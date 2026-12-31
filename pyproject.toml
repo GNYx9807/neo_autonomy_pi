@@ -11,6 +11,18 @@ readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "G.N.Y (GNYx9807)"}]
 
+[project.optional-dependencies]
+dev = [
+  "numpy",
+  "opencv-python-headless",
+  "fastapi",
+  "uvicorn",
+  "websockets",
+  "httpx",
+  "python-multipart",
+  "pytest",
+]
+
 [project.urls]
 Repository = "https://github.com/GNYx9807/neo_autonomy_pi"
 
