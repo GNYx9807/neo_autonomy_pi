@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+import math
 import random
 import shutil
 import socket
@@ -710,3 +711,128 @@ class AutoFallbackFrameSource:
 
     def get_latest_frame_with_ts(self) -> Tuple[bool, Optional[np.ndarray], float]:
         return self._active.get_latest_frame_with_ts()
+
+
+class MockFrameSource:
+    """Synthetic moving-target frame source for hardware-free dry-run and UI testing."""
+
+    def __init__(
+        self,
+        width: int = 960,
+        height: int = 540,
+        fps: int = 30,
+        scrcpy: Optional[ScrcpyManager] = None,
+    ) -> None:
+        self._width = max(160, int(width))
+        self._height = max(120, int(height))
+        self._fps = max(1, int(fps))
+        self._scrcpy = scrcpy
+        self._lock = threading.Lock()
+        self._running = False
+        self._start_ts = 0.0
+        self._last_fresh_frame_ts = 0.0
+        self.decoded_frames = 0
+
+    @property
+    def is_demo_mode(self) -> bool:
+        if self._scrcpy is not None and self._scrcpy.is_demo_mode:
+            return True
+        return self._running
+
+    @property
+    def is_running(self) -> bool:
+        if self._scrcpy is not None and self._scrcpy.is_demo_mode:
+            return True
+        return self._running
+
+    @property
+    def last_frame_is_stale(self) -> bool:
+        if self._scrcpy is not None and self._scrcpy.is_demo_mode:
+            return self._scrcpy.last_frame_is_stale
+        return not self._running
+
+    @property
+    def last_fresh_frame_ts(self) -> float:
+        if self._scrcpy is not None and self._scrcpy.is_demo_mode:
+            return self._scrcpy.last_fresh_frame_ts
+        return self._last_fresh_frame_ts
+
+    @property
+    def dropped_frames(self) -> int:
+        return 0
+
+    def start(self) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            self._running = True
+            self._start_ts = now
+            self._last_fresh_frame_ts = now
+        return True
+
+    def start_file(self, file_path: str) -> bool:
+        if self._scrcpy is None:
+            return False
+        self.stop()
+        return self._scrcpy.start_demo_video(file_path)
+
+    def stop(self) -> None:
+        if self._scrcpy is not None and self._scrcpy.is_demo_mode:
+            self._scrcpy.stop_demo_video()
+        with self._lock:
+            self._running = False
+
+    def close(self) -> None:
+        self.stop()
+
+    def _render_frame(self, elapsed: float) -> np.ndarray:
+        w, h = self._width, self._height
+        frame = np.full((h, w, 3), (24, 28, 34), dtype=np.uint8)
+        cx = int(w * (0.5 + 0.28 * math.sin(elapsed * 0.9)))
+        cy = int(h * (0.45 + 0.14 * math.sin(elapsed * 1.4)))
+        box_w = max(48, w // 10)
+        box_h = max(84, h // 4)
+        x1 = max(0, cx - box_w // 2)
+        y1 = max(0, cy - box_h // 2)
+        x2 = min(w - 1, cx + box_w // 2)
+        y2 = min(h - 1, cy + box_h // 2)
+
+        if cv2 is not None:
+            # Subtle horizon / crosshair grid
+            cv2.line(frame, (0, h // 2), (w, h // 2), (46, 54, 66), 1)
+            cv2.line(frame, (w // 2, 0), (w // 2, h), (46, 54, 66), 1)
+            # Moving synthetic subject
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (56, 189, 248), -1)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (224, 242, 254), 2)
+            # Translucent-style virtual joystick reference rings
+            radius = max(32, int(h * 0.12))
+            for rx_ratio in (0.264, 0.786):
+                jx = int(w * rx_ratio)
+                jy = int(h * 0.75)
+                cv2.circle(frame, (jx, jy), radius, (120, 140, 165), 2)
+                cv2.circle(frame, (jx, jy), max(10, radius // 3), (90, 110, 135), 2)
+            cv2.putText(
+                frame,
+                "MOCK / DRY-RUN",
+                (18, 34),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (130, 220, 170),
+                2,
+                cv2.LINE_AA,
+            )
+        else:
+            frame[y1:y2, x1:x2] = (56, 189, 248)
+        return frame
+
+    def get_latest_frame_with_ts(self) -> Tuple[bool, Optional[np.ndarray], float]:
+        if self._scrcpy is not None and self._scrcpy.is_demo_mode:
+            ok, frame = self._scrcpy.read_frame()
+            return (ok, frame, time.monotonic())
+        with self._lock:
+            if not self._running:
+                return (False, None, 0.0)
+            now = time.monotonic()
+            elapsed = max(0.0, now - self._start_ts)
+            self._last_fresh_frame_ts = now
+            self.decoded_frames += 1
+        return (True, self._render_frame(elapsed), now)

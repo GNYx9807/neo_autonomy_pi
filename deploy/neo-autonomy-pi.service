@@ -18,7 +18,7 @@ Environment=OPENBLAS_NUM_THREADS=3
 Environment=NEO_NCNN_THREADS=3
 Environment=NEO_INFERENCE_IMGSZ=320
 # Istege bagli sabit LAN erisim tokeni:
-# Environment=NEO_WEB_TOKEN=degistirin_guclu_token
+# Environment=NEO_WEB_TOKEN=change_me_strong_token
 ExecStart=/home/pi/neo_autonomy_pi/venv/bin/python /home/pi/neo_autonomy_pi/web_main.py --headless --service --host 0.0.0.0 --port 8000
 NoNewPrivileges=true
 PrivateTmp=true

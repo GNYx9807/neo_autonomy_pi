@@ -17,8 +17,15 @@ from typing import Any, List, Optional, Tuple
 
 import cv2
 import numpy as np
-import torch
-from ultralytics import YOLO
+try:
+    import torch  # type: ignore
+except ImportError:
+    torch = None  # type: ignore[assignment]
+
+try:
+    from ultralytics import YOLO  # type: ignore
+except ImportError:
+    YOLO = None  # type: ignore[assignment]
 
 from config import AppConfig
 from engine.detector import (
@@ -350,7 +357,9 @@ class VisionTracker:
     def _select_device(torch_module=None) -> str:
         """Select compute device: mps (Apple Silicon) -> cuda (NVIDIA) -> cpu."""
         tm = torch if torch_module is None else torch_module
-        if hasattr(tm.backends, "mps") and tm.backends.mps.is_available():
+        if tm is None:
+            return "cpu"
+        if hasattr(tm, "backends") and hasattr(tm.backends, "mps") and tm.backends.mps.is_available():
             return "mps"
         if hasattr(tm, "cuda") and tm.cuda.is_available():
             return "cuda"
@@ -361,7 +370,11 @@ class VisionTracker:
         """Prefer `<stem>_ncnn_model/` directory when `use_ncnn` is True, else `.pt` path."""
         return _resolve_detector_model_path(pt_path, use_ncnn=use_ncnn, models_dir=None)
 
-    def _load_single_yolo(self, model_path: str) -> YOLO:
+    def _load_single_yolo(self, model_path: str) -> Any:
+        if YOLO is None:
+            raise RuntimeError(
+                "ultralytics is not installed (optional for --mock / dry-run mode)."
+            )
         model_file = Path(str(model_path))
         if model_file.is_dir():
             model = YOLO(str(model_file), task="detect")

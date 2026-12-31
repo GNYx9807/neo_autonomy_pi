@@ -24,7 +24,12 @@ import uvicorn
 from config import AppConfig
 from engine.ai_log import AiLog
 from engine.flight_engine import FlightEngine
-from engine.frame_source import AutoFallbackFrameSource, DirectStreamSource, WindowCaptureSource
+from engine.frame_source import (
+    AutoFallbackFrameSource,
+    DirectStreamSource,
+    MockFrameSource,
+    WindowCaptureSource,
+)
 from engine.process_lock import acquire_process_lock, release_process_lock
 from server.app import create_app
 from server.security import generate_session_token
@@ -215,9 +220,22 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Neo Autonomy Web Kontrol Arayüzü")
     parser.add_argument(
         "--source",
-        choices=("direct", "window"),
+        choices=("direct", "window", "mock"),
         default="direct",
-        help="Video akış kaynağı: direct (PyAV H.264) veya window (pencere yakalama)",
+        help="Video akış kaynağı: direct (PyAV H.264), window (pencere yakalama) veya mock (sentetik test akışı)",
+    )
+    parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Donanımsız sentetik test modunu başlat (ADB/scrcpy gerekmez).",
+    )
+    parser.add_argument(
+        "--demo",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="VIDEO_PATH",
+        help="Donanımsız demo modu: verilen video/görüntü dosyasını açar; yol verilmezse sentetik test akışı kullanır.",
     )
     parser.add_argument(
         "--browser",
@@ -294,7 +312,44 @@ def main(argv: Optional[list[str]] = None) -> int:
             cfg.yolo_imgsz = cfg.inference_imgsz
         except ValueError:
             pass
-    if cli_args.source == "direct":
+    use_mock = bool(
+        cli_args.mock
+        or cli_args.source == "mock"
+        or (cli_args.demo is not None and cli_args.demo == "")
+    )
+    demo_file = cli_args.demo if (cli_args.demo is not None and cli_args.demo != "") else None
+    direct_src = None
+    engine = None
+
+    if demo_file is not None:
+        demo_path = Path(demo_file).expanduser()
+        if not demo_path.is_file():
+            print(f"[WEB-ERR] Demo dosyası bulunamadı: {demo_path}", file=sys.stderr)
+            release_process_lock(_LOCK_PATH)
+            return 1
+        engine = FlightEngine(cfg, load_models_async=True, start_workers=True)
+        if not engine.demo_source.start_file(str(demo_path)):
+            print(f"[WEB-ERR] Demo dosyası açılamadı: {demo_path}", file=sys.stderr)
+            engine.shutdown()
+            release_process_lock(_LOCK_PATH)
+            return 1
+        engine.frame_source = engine.demo_source
+        if engine._step == 1:
+            engine._set_step(3 if engine._joystick_center is not None else 2)
+    elif use_mock:
+        engine = FlightEngine(cfg, load_models_async=True, start_workers=True)
+        mock_src = MockFrameSource(
+            width=960,
+            height=540,
+            fps=cfg.target_fps,
+            scrcpy=engine.scrcpy,
+        )
+        mock_src.start()
+        engine.demo_source = mock_src  # type: ignore[assignment]
+        engine.frame_source = mock_src
+        if engine._step == 1:
+            engine._set_step(3 if engine._joystick_center is not None else 2)
+    elif cli_args.source == "direct":
         engine = FlightEngine(cfg, load_models_async=True, start_workers=True)
         direct_src = DirectStreamSource(
             max_size=cfg.scrcpy_max_size,
@@ -319,7 +374,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         ai_log = None
     if ai_log is not None:
         engine.ai_log = ai_log
-        if cli_args.source == "direct":
+        if direct_src is not None:
             direct_src.diagnostic_event = ai_log.emit
         engine.add_event_listener(ai_log.on_event)
 
