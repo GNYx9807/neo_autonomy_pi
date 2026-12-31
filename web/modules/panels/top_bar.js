@@ -41,12 +41,12 @@ export class TopBarPanel {
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          this._store.setToast("warning", "Demo Yüklenemedi", data.detail || "Geçersiz dosya.");
+          this._store.setToast("warning", "Demo Upload Failed", data.detail || "Invalid file.");
           return;
         }
         this._ws.sendCommand("demo_start", { filename: data.filename });
       } catch (_e) {
-        this._store.setToast("warning", "Demo Yüklenemedi", "Sunucuya dosya gönderilemedi.");
+        this._store.setToast("warning", "Demo Upload Failed", "Could not upload file to server.");
       }
     });
 
@@ -62,16 +62,16 @@ export class TopBarPanel {
 
     this._shutdownBtn.addEventListener("click", async () => {
       this._shutdownBtn.blur();
-      if (!confirm("Yer istasyonu ve uçuş kayıtları güvenle kapatılacak. Devam edilsin mi?")) return;
+      if (!confirm("Ground station and flight logs will shut down safely. Continue?")) return;
       try {
         const res = await fetch("/api/shutdown", { method: "POST" });
         if (!res.ok) {
-          this._store.setToast("critical", "Kapatma Başarısız", `Sunucu yanıtı: HTTP ${res.status}`);
+          this._store.setToast("critical", "Shutdown Failed", `Server response: HTTP ${res.status}`);
           return;
         }
-        this._store.setToast("warning", "Kapatılıyor", "Güvenli kapatma başlatıldı.");
+        this._store.setToast("warning", "Shutting Down", "Safe shutdown initiated.");
       } catch (_e) {
-        this._store.setToast("critical", "Kapatma Başarısız", "Sunucuya ulaşılamadı.");
+        this._store.setToast("critical", "Shutdown Failed", "Could not reach server.");
       }
     });
   }
@@ -84,13 +84,13 @@ export class TopBarPanel {
 
     const st = store.connStatus;
     if (st === "connected") {
-      setTextIfChanged(this._connBadge, "Bağlı");
+      setTextIfChanged(this._connBadge, "Connected");
       setClassIfChanged(this._connBadge, "badge badge-ok");
     } else if (st === "reconnecting") {
-      setTextIfChanged(this._connBadge, "Yeniden bağlanıyor");
+      setTextIfChanged(this._connBadge, "Reconnecting");
       setClassIfChanged(this._connBadge, "badge badge-warn");
     } else {
-      setTextIfChanged(this._connBadge, "Bağlantı koptu");
+      setTextIfChanged(this._connBadge, "Disconnected");
       setClassIfChanged(this._connBadge, "badge badge-crit");
     }
 
@@ -98,7 +98,7 @@ export class TopBarPanel {
 
     if (!s) return;
     const demoLbl = this._demoBtn.querySelector("span") || this._demoBtn;
-    setTextIfChanged(demoLbl, s.demo_mode ? "Canlı Moda Dön" : "Demo Video / Görsel");
+    setTextIfChanged(demoLbl, s.demo_mode ? "Return to Live" : "Demo Video / Image");
     setTextIfChanged(this._fpsVal, `${(s.fps || 0).toFixed(1)} FPS`);
     setTextIfChanged(this._infVal, `${Math.round(s.inference_ms || 0)} ms`);
     const age = Math.round(s.frame_age_ms || 0);

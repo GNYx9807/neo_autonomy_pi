@@ -810,12 +810,16 @@ class MockFrameSource:
                 jy = int(h * 0.75)
                 cv2.circle(frame, (jx, jy), radius, (120, 140, 165), 2)
                 cv2.circle(frame, (jx, jy), max(10, radius // 3), (90, 110, 135), 2)
+            label = "MOCK / DRY-RUN"
+            (tw, _th), _baseline = cv2.getTextSize(
+                label, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2
+            )
             cv2.putText(
                 frame,
-                "MOCK / DRY-RUN",
-                (18, 34),
+                label,
+                (max(18, w - tw - 18), 34),
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.8,
+                0.7,
                 (130, 220, 170),
                 2,
                 cv2.LINE_AA,

@@ -11,16 +11,16 @@ from core.vision_tracker import TrackResult
 SCHEMA_VERSION: int = 1
 
 STEP_TEXT: Dict[int, str] = {
-    1: "Nothing Phone 3'ü bağlayın (DualSense opsiyonel).",
-    2: "Video üzerinde çubuk merkezine tıklayın ve tekerlekle çapı eşleyin.",
-    3: "Dronu 3-4 m kaldırın ve ekrandaki aracın üzerine tıklayın.",
-    4: "Takibi başlatmak için SPACE, devralmak için çubuğa dokunun.",
+    1: "Connect Android phone running DJI Fly (DualSense optional).",
+    2: "Click joystick center on video and scroll to match radius.",
+    3: "Click a detected target on the video feed to lock on.",
+    4: "Press SPACE to start tracking, or move sticks to override.",
 }
 
 PROFILE_DESC: Dict[str, str] = {
-    "CINEMATIC": "Akıcı, sarsıntısız ve yumuşak kamera takibi.",
-    "BALANCED": "Günlük takip ve sabit hızlı araçlar için dengeli tepki.",
-    "DYNAMIC": "Keskin viraj ve ani manevralar için hızlı tepki.",
+    "CINEMATIC": "Smooth, damped, and steady camera tracking.",
+    "BALANCED": "Balanced response for everyday tracking and steady targets.",
+    "DYNAMIC": "Fast response for sharp turns and sudden maneuvers.",
 }
 
 

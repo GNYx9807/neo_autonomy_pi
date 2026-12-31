@@ -36,7 +36,7 @@ export class SettingsModal {
         const msg = Object.entries(errs)
           .map(([k, v]) => `${k}: ${v}`)
           .join(" | ");
-        this._errEl.textContent = msg || (ack && ack.reason) || "Doğrulama hatası.";
+        this._errEl.textContent = msg || (ack && ack.reason) || "Validation failed.";
         this._errEl.hidden = false;
       });
     });
@@ -55,7 +55,7 @@ export class SettingsModal {
     const ok = await this._loadSchema();
     if (!ok) {
       if (this._store && typeof this._store.setToast === "function") {
-        this._store.setToast("warning", "Ayarlar Yüklenemedi", "Ayar şeması sunucudan alınamadı.");
+        this._store.setToast("warning", "Failed to Load Settings", "Could not fetch settings schema from server.");
       }
       return;
     }

@@ -22,6 +22,7 @@ import webbrowser
 import uvicorn
 
 from config import AppConfig
+from core.vision_tracker import MockVisionTracker
 from engine.ai_log import AiLog
 from engine.flight_engine import FlightEngine
 from engine.frame_source import (
@@ -337,7 +338,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         if engine._step == 1:
             engine._set_step(3 if engine._joystick_center is not None else 2)
     elif use_mock:
-        engine = FlightEngine(cfg, load_models_async=True, start_workers=True)
+        mock_tracker = MockVisionTracker(cfg)
+        engine = FlightEngine(
+            cfg,
+            tracker=mock_tracker,
+            load_models_async=False,
+            start_workers=True,
+        )
         mock_src = MockFrameSource(
             width=960,
             height=540,
@@ -347,8 +354,20 @@ def main(argv: Optional[list[str]] = None) -> int:
         mock_src.start()
         engine.demo_source = mock_src  # type: ignore[assignment]
         engine.frame_source = mock_src
-        if engine._step == 1:
-            engine._set_step(3 if engine._joystick_center is not None else 2)
+        # Pre-align virtual joystick rings with MockFrameSource reference rings
+        if engine._joystick_center is None:
+            engine._joystick_center = (960.0 * 0.786, 540.0 * 0.750)
+            engine._right_center_ratio = (0.786, 0.750)
+            engine._right_radius_px = 65
+            engine._right_radius_ratio = 65.0 / 540.0
+        if engine._left_joystick_center is None:
+            engine._left_joystick_center = (960.0 * 0.264, 540.0 * 0.750)
+            engine._left_center_ratio = (0.264, 0.750)
+            engine._left_radius_px = 65
+            engine._left_radius_ratio = 65.0 / 540.0
+        engine._last_frame_w = 960
+        engine._last_frame_h = 540
+        engine._set_step(3)
     elif cli_args.source == "direct":
         engine = FlightEngine(cfg, load_models_async=True, start_workers=True)
         direct_src = DirectStreamSource(

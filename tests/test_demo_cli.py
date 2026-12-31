@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 import cv2
 import numpy as np
 
+from core.vision_tracker import MockVisionTracker
 from engine.frame_source import MockFrameSource
 import web_main
 
@@ -120,6 +121,28 @@ class TestMockAndDemoCLI(unittest.TestCase):
         self.assertTrue(engine.demo_source.is_demo_mode)
         self.assertIs(engine.frame_source, engine.demo_source)
         engine.demo_source.stop()
+
+    def test_mock_vision_tracker_detects_and_locks_mock_target(self) -> None:
+        src = MockFrameSource(width=960, height=540, fps=30)
+        self.assertTrue(src.start())
+        ok, frame, ts = src.get_latest_frame_with_ts()
+        self.assertTrue(ok)
+        assert frame is not None
+        tracker = MockVisionTracker()
+        self.assertTrue(tracker.models_ready)
+        res = tracker.update(frame, frame_ts=ts)
+        self.assertEqual(len(res.detections), 1)
+        det = res.detections[0]
+        self.assertEqual(det.track_id, 1)
+        self.assertEqual(det.label, "target")
+        self.assertIsNone(res.locked_target)
+
+        # Lock onto target and verify LOCKED state
+        tracker.locked_track_id = 1
+        res_locked = tracker.update(frame, frame_ts=ts + 0.03)
+        self.assertEqual(res_locked.track_state, "LOCKED")
+        self.assertIsNotNone(res_locked.locked_target)
+        src.stop()
 
 
 if __name__ == "__main__":

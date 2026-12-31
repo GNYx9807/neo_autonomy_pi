@@ -65,7 +65,7 @@ export class OverlayRenderer {
           ctx,
           cw,
           ch,
-          "Bağlantı koptu. Dron sabitlenmiş olmalı; DualSense ile kontrolü doğrulayın."
+          "Connection lost. Drone should be hovering; verify control with DualSense."
         );
       }
       return;
@@ -140,7 +140,7 @@ export class OverlayRenderer {
       }
 
       const idStr = String(det.track_id).padStart(2, "0");
-      const lblText = det.label === "ROI" ? "ROI" : `ID ${idStr} • ${det.label} • %${Math.round(det.conf * 100)}`;
+      const lblText = det.label === "ROI" ? "ROI" : `ID ${idStr} • ${det.label} • ${Math.round(det.conf * 100)}%`;
       ctx.font = "600 11px Menlo, Consolas, monospace";
       const tw = ctx.measureText(lblText).width + 10;
       ctx.fillStyle = isLocked ? "rgba(10, 132, 255, 0.9)" : "rgba(20, 22, 26, 0.82)";
@@ -247,7 +247,7 @@ export class OverlayRenderer {
         ctx,
         cw,
         ch,
-        "Bağlantı koptu. Dron sabitlenmiş olmalı; DualSense ile kontrolü doğrulayın."
+        "Connection lost. Drone should be hovering; verify control with DualSense."
       );
     } else if (s.critical_overlay) {
       this._drawCriticalOverlay(ctx, cw, ch, s.critical_overlay);
@@ -361,10 +361,10 @@ export class OverlayRenderer {
     ctx.fillStyle = "#F5F5F7";
     ctx.font = "600 14px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Görüntü bekleniyor", cw * 0.5, y + 32);
+    ctx.fillText("Waiting for video", cw * 0.5, y + 32);
     ctx.fillStyle = "#A1A1AA";
     ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("Telefonu bağlayın veya Demo Video / Görsel seçin.", cw * 0.5, y + 54);
+    ctx.fillText("Connect phone or select Demo Video / Image.", cw * 0.5, y + 54);
     ctx.restore();
   }
 
@@ -386,7 +386,7 @@ export class OverlayRenderer {
     ctx.fillStyle = "#FF453A";
     ctx.font = "700 13px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("KRİTİK GÜVENLİK UYARISI", cw * 0.5, y + 30);
+    ctx.fillText("CRITICAL SAFETY ALERT", cw * 0.5, y + 30);
     ctx.fillStyle = "#F5F5F7";
     ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText(String(text).slice(0, 86), cw * 0.5, y + 54);

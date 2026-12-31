@@ -1279,15 +1279,27 @@ class FlightEngine:
                 self._latest_alert = alert
             self._emit_event("critical", {"title": alert.title, "instruction": alert.instruction})
         elif not (ds_active and not self._autonomy_active):
-            if self._model_load_error:
+            if getattr(self.tracker, "is_mock", False) and alert.severity != "critical":
                 self._latest_alert = Alert(
-                    "critical", "Model Yükleme Hatası", self._model_load_error
+                    "info",
+                    "Mock Detector Active",
+                    "Synthetic target tracking active (hardware-free dry-run).",
+                )
+            elif self._model_load_error and is_demo:
+                self._latest_alert = Alert(
+                    "info",
+                    "Demo Mode (No YOLO)",
+                    "Running without YOLO weights.",
+                )
+            elif self._model_load_error:
+                self._latest_alert = Alert(
+                    "critical", "Model Load Error", self._model_load_error
                 )
             elif not self.tracker.models_ready:
                 self._latest_alert = Alert(
                     "warning",
-                    "Modeller Hazırlanıyor",
-                    "YOLOv8n modeli indiriliyor / yükleniyor...",
+                    "Preparing Models",
+                    "Loading YOLOv8n model...",
                 )
             else:
                 self._latest_alert = alert

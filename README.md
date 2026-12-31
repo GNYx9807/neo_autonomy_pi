@@ -10,7 +10,9 @@ Headless Raspberry Pi 4B autonomous subject-tracking server for DJI Neo that cap
 [![scrcpy: 3.1+](https://img.shields.io/badge/scrcpy-3.1%2B-30D158)](https://github.com/Genymobile/scrcpy)
 [![Tests: 239 pytest / 186 unittest](https://img.shields.io/badge/Tests-239%20pytest%20%7C%20186%20unittest-30D158)](.github/workflows/ci.yml)
 
-<!-- TODO: add docs/assets/demo.gif -->
+![Hardware-free mock mode Web UI demo](docs/assets/demo.gif)
+
+*Recorded using `--mock` mode (synthetic moving target and `MockVisionTracker`, no drone or Android phone required).*
 
 > **Scope note:** This repository targets headless Raspberry Pi 4B (`aarch64`) only. Desktop GUI (`PySide6`/`pygame` display), RTH, and `yolov8n-pose` are intentionally excluded.
 

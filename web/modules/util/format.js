@@ -2,9 +2,9 @@
 
 export function formatDistanceLabel(offset) {
   const n = Math.trunc(Number(offset) || 0);
-  if (n === 0) return "Sabit (X)";
-  if (n > 0) return `Yakın (+${n})`;
-  return `Uzak (${n})`;
+  if (n === 0) return "Fixed (X)";
+  if (n > 0) return `Closer (+${n})`;
+  return `Farther (${n})`;
 }
 
 export function formatSigned(val) {

@@ -1773,3 +1773,109 @@ class VisionTracker:
                 ego_motion_px=ego_px,
                 coast_taper=coast_taper,
             )
+
+
+class MockVisionTracker(VisionTracker):
+    """Lightweight OpenCV/NumPy color-mask tracker for hardware-free --mock mode."""
+
+    is_mock: bool = True
+
+    def __init__(self, config: Optional[AppConfig] = None) -> None:
+        super().__init__(config=config, load_model=False)
+        self.device = "MOCK"
+        self._mock_seq: int = 0
+
+    @property
+    def models_ready(self) -> bool:
+        return True
+
+    def load_model(self) -> None:
+        return None
+
+    def warmup_models_async(self) -> None:
+        return None
+
+    def update(
+        self, frame: np.ndarray, now: Optional[float] = None, frame_ts: Optional[float] = None
+    ) -> TrackResult:
+        fts = (
+            float(frame_ts)
+            if frame_ts is not None
+            else (float(now) if now is not None else time.monotonic())
+        )
+        detections: List[Detection] = []
+        if frame is not None and frame.size > 0 and frame.ndim == 3:
+            # Match MockFrameSource synthetic subject BGR (56, 189, 248)
+            b = frame[:, :, 0]
+            g = frame[:, :, 1]
+            r = frame[:, :, 2]
+            mask = (
+                (b >= 20) & (b <= 95)
+                & (g >= 150) & (g <= 230)
+                & (r >= 210) & (r <= 255)
+            )
+            ys, xs = np.nonzero(mask)
+            if xs.size >= 200:
+                x1, x2 = int(xs.min()), int(xs.max())
+                y1, y2 = int(ys.min()), int(ys.max())
+                if (x2 - x1) >= 20 and (y2 - y1) >= 20:
+                    detections.append(
+                        Detection(
+                            track_id=1,
+                            cls_id=0,
+                            label="target",
+                            conf=0.98,
+                            x1=x1,
+                            y1=y1,
+                            x2=x2,
+                            y2=y2,
+                        )
+                    )
+
+        with self._lock:
+            self._mock_seq += 1
+            seq_now = self._mock_seq
+            self._last_detections = list(detections)
+            self._last_frame = frame
+            locked_det: Optional[Detection] = None
+            if self.locked_track_id is not None:
+                for det in detections:
+                    if det.track_id == self.locked_track_id:
+                        locked_det = det
+                        break
+            if locked_det is not None:
+                cx = float((locked_det.x1 + locked_det.x2) * 0.5)
+                cy = float((locked_det.y1 + locked_det.y2) * 0.5)
+                area = float(max(1, (locked_det.x2 - locked_det.x1) * (locked_det.y2 - locked_det.y1)))
+                self._smooth_cx = cx
+                self._smooth_cy = cy
+                self._smooth_area = area
+                self._smooth_height = float(max(1, locked_det.y2 - locked_det.y1))
+                self._last_seen_ts = fts
+                self._locked_class_id = locked_det.cls_id
+                return TrackResult(
+                    detections=detections,
+                    locked_target=locked_det,
+                    target_lost=False,
+                    missing_duration_sec=0.0,
+                    smooth_cx=cx,
+                    smooth_cy=cy,
+                    smooth_area=area,
+                    smooth_height=self._smooth_height,
+                    is_coasting=False,
+                    track_state="LOCKED",
+                    ema_bbox=(float(locked_det.x1), float(locked_det.y1), float(locked_det.x2), float(locked_det.y2)),
+                    blur_score=100.0,
+                    frame_ts=fts,
+                    seq=seq_now,
+                )
+            return TrackResult(
+                detections=detections,
+                locked_target=None,
+                target_lost=False,
+                missing_duration_sec=0.0,
+                track_state="STANDBY",
+                blur_score=100.0,
+                frame_ts=fts,
+                seq=seq_now,
+            )
